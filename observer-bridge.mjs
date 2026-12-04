@@ -16,7 +16,7 @@ export function organizerView(event, state, bridge, now = Date.now()) {
   const snapshot = online ? bridge.game : null;
   const game = snapshot?.matchId && snapshot.matchId !== state.active
     ? { ...snapshot, matchId: null, ctTeam: null } : snapshot;
-  return { ...spectatorView(event, state), broadcast: state.broadcast ?? {}, game, gsi: online && bridge.gsi,
+  return { ...spectatorView(event, state), broadcast: state.broadcast ?? {}, caseForgePromo: state.caseForgePromo ?? null, game, gsi: online && bridge.gsi,
     service: online, publishStatus: online ? 'ПК наблюдателя подключён' : 'ПК наблюдателя не на связи' };
 }
 

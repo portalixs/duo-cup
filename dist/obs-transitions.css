@@ -3,7 +3,7 @@
   --u: var(--s);
   --blue: #5786ff;
   --red: #ee3b63;
-  --accent: #b9ccff;
+  --accent: #b5ddff;
   --ease: cubic-bezier(.18, .83, .23, 1);
   position: fixed;
   z-index: 10;
@@ -30,14 +30,14 @@
 .obs-transition-wave { animation: obs-wave-cover 530ms cubic-bezier(.54, .05, .26, 1) both; }
 
 .obs-transition-edge {
-  background: linear-gradient(113deg, #355af9 0%, #315cfd 38%, #91bcff 62%, #ecefff 76%, #f53568 100%);
+  background: linear-gradient(113deg, #375e82 0%, #6bbcff 42%, #e2eff9 76%, #ffb363 100%);
 }
 
 .obs-transition-body {
   background:
     linear-gradient(113deg, transparent 12%, #5d83ff23 12.15%, transparent 12.3% 20%, #6b8cff21 20.2%, transparent 20.4% 75%, #e72d5d27 75.15%, transparent 75.3% 85%, #e72d5d21 85.2%, transparent 85.4%),
-    radial-gradient(ellipse at 50% 80%, #192f55, transparent 68%),
-    linear-gradient(113deg, #1b3883, #080f20 39%, #0a1123 70%, #501731);
+    radial-gradient(ellipse at 50% 80%, #203247, transparent 68%),
+    linear-gradient(113deg, #244a66, #121f2b 39%, #142331 70%, #513a2b);
   animation: obs-wave-cover 525ms 75ms cubic-bezier(.52, .04, .26, 1) both;
 }
 
@@ -167,7 +167,7 @@
 .obs-transition.is-leaving .obs-transition-body { animation: none; }
 .obs-transition.is-leaving .obs-transition-exit {
   display: block;
-  background: linear-gradient(113deg, #4c7afc, #a2c4ff 42%, #f7dfed 68%, #ef3563);
+  background: linear-gradient(113deg, #5288a9, #6bbcff 42%, #f2f2f5 68%, #ffb363);
   animation: obs-wave-stripe 455ms cubic-bezier(.63, .03, .45, 1) both;
 }
 .obs-transition.is-leaving .obs-transition-card { animation: obs-transition-out 165ms ease-in both; }

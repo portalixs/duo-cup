@@ -65,7 +65,7 @@ function makeTransition() {
   </div>
   <div class="obs-transition-exit" aria-hidden="true"></div>
   <div class="obs-transition-card">
-    <div class="obs-transition-brand">DUO CUP</div>
+    <div class="obs-transition-brand">DUO CUP × CaseForge</div>
     <div class="obs-transition-hero">
       <div class="obs-transition-overline"></div>
       <div class="obs-transition-title"></div>

@@ -94,6 +94,7 @@ if (publication) {
   publicationUrl = new URL('/api/bridge', url);
 }
 let publishStatus = publication ? 'Ожидается синхронизация' : 'Публикация не настроена';
+let lastSiteSync = 0;
 let revision = -1;
 let completedMap = null;
 let incomingBridge = null;
@@ -170,6 +171,7 @@ function publicState(organizer = false) {
     broadcast: state.broadcast ?? {},
     started: state.started,
     streamUrl: state.streamUrl || event.streamUrl,
+    caseForgePromo: (organizer || !publication || now - lastSiteSync < staleAfter) ? state.caseForgePromo ?? null : null,
     service: true,
     publishStatus,
     ...(knifePrompt?.until > now && { knifePrompt }),
@@ -219,6 +221,7 @@ async function syncSite(action) {
     if (JSON.stringify(state) !== JSON.stringify(data.state)) commit(data.state);
     revision = data.revision;
   }
+  lastSiteSync = Date.now();
   if (completedMap === completed && (!completed || data.state.broadcast?.[completed.match]?.mapWinners?.[completed.mapId] === completed.winner)) completedMap = null;
   publishStatus = 'Сайт синхронизирован';
 }
@@ -323,6 +326,7 @@ const publicFiles = new Map([
   ['/', 'index.html'], ['/obs', 'obs.html'], ['/control', 'control.html'],
   ...['index.html', 'obs.html', 'control.html', 'event.json', 'style.css', 'control.css', 'obs.css', 'hud.css', 'hud-results.css', 'obs-transitions.css', 'art.svg',
     'arena.webp', 'archivo-black.woff2', 'archivo-black-license.txt',
+    'case-forge-mark.svg', 'case-forge-mark.LICENSE.txt', 'case-forge-case.webp', 'case-forge-qr.svg', 'case-forge-code-qr.svg',
     'app.mjs', 'model.mjs', 'obs.mjs', 'hud-results.mjs', 'obs-transitions.mjs', 'hud-mvp.mjs', 'hud-mvp.css', 'control.mjs'].map(file => [`/${file}`, file]),
 ]);
 const mime = { html: 'text/html', css: 'text/css', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml',

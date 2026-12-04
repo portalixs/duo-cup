@@ -71,6 +71,19 @@ export function updateMatch(event, state, body, mapId = null) {
     }
     return { ...state, streamUrl: value };
   }
+  if (body.action === 'case-forge-promo') {
+    if (body.promo === null) return state.caseForgePromo ? { ...state, caseForgePromo: null } : state;
+    const code = typeof body.promo?.code === 'string' ? body.promo.code.trim().toUpperCase() : '';
+    const reward = typeof body.promo?.reward === 'string' ? body.promo.reward.trim() : '';
+    if (!/^[\p{L}\p{N}][\p{L}\p{N}_-]{0,19}$/u.test(code)) {
+      throw error(400, 'Промокод должен начинаться с буквы или цифры. До 20 знаков, включая дефис и подчёркивание.');
+    }
+    if (!/[\p{L}\p{N}\p{S}\p{P}]/u.test(reward) || reward.length > 64 || /[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(reward)) {
+      throw error(400, 'Опишите награду одной строкой длиной до 64 знаков.');
+    }
+    if (state.caseForgePromo?.code === code && state.caseForgePromo.reward === reward) return state;
+    return { ...state, caseForgePromo: { code, reward } };
+  }
   if (body.action === 'pause') {
     return { ...state, active: null };
   }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101119">
+  <meta name="theme-color" content="#142331">
   <title>Организатор · DUO CUP</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/control.css">
@@ -45,7 +45,10 @@
     <div id="admin-panel" hidden>
       <div class="admin-heading">
         <h1 id="admin-title" tabindex="-1">Панель организатора</h1>
-        <a class="admin-muted" href="#stream-settings">Настройки Twitch <span aria-hidden="true">↓</span></a>
+        <nav class="admin-nav" aria-label="Настройки эфира">
+          <a href="#promo-settings">Промокод CaseForge</a>
+          <a href="#stream-settings">Канал Twitch</a>
+        </nav>
       </div>
       <section class="admin-overview admin-surface" aria-labelledby="overview-title">
         <div>
@@ -146,6 +149,22 @@
         </section>
       </div>
 
+      <section id="promo-settings" class="admin-stream admin-promo admin-surface" aria-labelledby="promo-title">
+        <div>
+          <h2 id="promo-title">Промокод CaseForge</h2>
+          <p class="admin-muted" id="promo-help">Укажите действующий код из CaseForge и награду, которую он выдаёт в игре.</p>
+          <p id="promo-status" class="admin-pill" role="status"></p>
+        </div>
+        <form id="promo-form" class="admin-form" aria-describedby="promo-help">
+          <label class="admin-field">Промокод<input id="promo-code" type="text" required maxlength="20" pattern="[\p{L}\p{N}][\p{L}\p{N}_\-]{0,19}" title="До 20 букв и цифр. Внутри кода также допустимы дефис и подчёркивание." autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+          <label class="admin-field">Награда в игре<input id="promo-reward" type="text" required maxlength="64"></label>
+          <div class="admin-promo-actions">
+            <button id="promo-show" class="admin-btn is-primary" type="submit">Показать в эфире</button>
+            <button id="promo-hide" class="admin-btn is-quiet" type="button" hidden>Убрать из эфира</button>
+          </div>
+          <p id="promo-feedback" class="admin-toast" role="status" hidden></p>
+        </form>
+      </section>
       <section id="stream-settings" class="admin-stream admin-surface" aria-labelledby="stream-title">
         <div><h2 id="stream-title">Канал Twitch</h2><p class="admin-muted">Ссылка для зрителей на сайте турнира.</p></div>
         <form id="stream-form" class="admin-form">

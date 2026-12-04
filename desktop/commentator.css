@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --bg: #0e111a;
-  --surface: #171c28;
-  --raised: #202638;
-  --line: #929ec323;
-  --text: #edf1ff;
-  --muted: #aeb8cc;
-  --accent: #d6fa92;
-  --blue: #779bff;
+  --bg: #142331;
+  --surface: #203247;
+  --raised: #2a4054;
+  --line: #b9ddf52e;
+  --text: #f2f2f5;
+  --muted: #bdcfdd;
+  --accent: #ffb363;
+  --blue: #6bbcff;
   --danger: #ffaaa9;
   font: 14px/1.5 'Segoe UI', Arial, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -38,7 +38,7 @@ code { color: #d9e1f7; font: .91em 'Cascadia Mono', Consolas, monospace; }
   min-height: 60px;
   padding-inline: max(24px, calc((100vw - 1024px) / 2));
   border-bottom: 1px solid var(--line);
-  background: #10131deb;
+  background: #142331eb;
   backdrop-filter: blur(14px);
 }
 .wordmark { display: flex; align-items: center; gap: 4px; flex: none; font-size: 16px; font-weight: 750; letter-spacing: -.04em; }
@@ -62,7 +62,7 @@ code { color: #d9e1f7; font: .91em 'Cascadia Mono', Consolas, monospace; }
   align-items: end;
   gap: 20px;
   padding: 27px 26px;
-  background: radial-gradient(ellipse at 100% 0%, #344376 0%, transparent 52%), linear-gradient(132deg, #20283a, #161b27 72%);
+  background: radial-gradient(ellipse at 100% 0%, #30516b 0%, transparent 52%), linear-gradient(132deg, var(--raised), var(--surface) 72%);
   box-shadow: 0 14px 30px #05071050;
 }
 .hero p, .page-heading p { margin-top: 9px; }
@@ -82,8 +82,8 @@ code { color: #d9e1f7; font: .91em 'Cascadia Mono', Consolas, monospace; }
   white-space: nowrap;
 }
 .button:hover:not(:disabled) { background: #303a50; }
-.button.primary { border-color: #d8f7a2; background: var(--accent); color: #182318; }
-.button.primary:hover:not(:disabled) { background: #e4ffb2; }
+.button.primary { border-color: var(--accent); background: var(--accent); color: #281c12; }
+.button.primary:hover:not(:disabled) { background: #ffcc91; }
 .text-button { padding: 0; border: 0; background: transparent; color: #b9cbff; font-size: 13px; font-weight: 620; text-align: left; }
 .text-button:hover:not(:disabled) { color: #eef3ff; text-decoration: underline; text-underline-offset: 3px; }
 

@@ -21,6 +21,7 @@ let broadcastSignature = '';
 let busy = false;
 let online = false;
 let streamEdited = false;
+let promoEdited = false;
 const resultDrafts = new Map();
 const broadcastDrafts = new Map();
 
@@ -340,10 +341,30 @@ function renderGame() {
   note.hidden = !note.textContent;
 }
 
+function renderPromo() {
+  const promo = state.caseForgePromo;
+  if (!promoEdited) {
+    el('promo-code').value = promo?.code ?? '';
+    el('promo-reward').value = promo?.reward ?? '';
+  }
+  const status = el('promo-status');
+  const message = promo ? `В эфире · ${promo.code} · ${promo.reward}` : 'Показ выключен';
+  if (status.textContent !== message) status.textContent = message;
+  status.dataset.tone = promo ? 'live' : 'waiting';
+  el('promo-code').disabled = busy;
+  el('promo-reward').disabled = busy;
+  el('promo-show').textContent = promo ? 'Обновить в эфире' : 'Показать в эфире';
+  el('promo-show').disabled = !online || busy || Boolean(promo && !promoEdited);
+  el('promo-hide').hidden = !promo;
+  el('promo-hide').disabled = !online || busy;
+}
+
 function render(next) {
   if (state.started && !next.started) {
     clearMatchDrafts();
     streamEdited = false;
+    promoEdited = false;
+    showMessage('promo-feedback', '');
     showMessage('toast', 'Турнир сброшен');
   }
   state = next;
@@ -360,6 +381,7 @@ function render(next) {
   el('stream').disabled = busy;
   el('stream-save').disabled = !online || busy;
   el('tournament-reset').disabled = !online || busy;
+  renderPromo();
   renderOverview();
   renderGame();
   renderQueue();
@@ -401,6 +423,8 @@ function logout(text = '', error = false) {
   busy = false;
   online = false;
   streamEdited = false;
+  promoEdited = false;
+  showMessage('promo-feedback', '');
   el('stream').value = '';
   el('key').value = '';
   el('session-controls').hidden = true;
@@ -431,17 +455,18 @@ async function refresh(activeSession) {
   }
 }
 
-async function send(payload, success) {
+async function send(payload, success, notice = 'toast') {
   if (busy || !online || !session) return;
   const activeSession = session;
   activeSession.change++;
   busy = true;
-  showMessage('toast', 'Сохраняем…');
+  showMessage(notice, 'Сохраняем…');
   render(state);
   try {
     const data = await requestControl(activeSession.key, payload);
     if (session !== activeSession) return;
     if (payload.action === 'stream') streamEdited = false;
+    if (payload.action === 'case-forge-promo') promoEdited = false;
     if (payload.action === 'broadcast' || payload.action === 'start') {
       broadcastDrafts.delete(payload.match);
       broadcastSignature = '';
@@ -458,6 +483,8 @@ async function send(payload, success) {
     if (payload.action === 'reset') {
       clearMatchDrafts();
       streamEdited = false;
+      promoEdited = false;
+      showMessage('promo-feedback', '');
       el('tournament-reset').closest('details').open = false;
     }
     if (payload.action === 'round') {
@@ -466,11 +493,11 @@ async function send(payload, success) {
     }
     const seriesEnded = payload.action === 'map-result' && data.results[payload.match];
     state = data;
-    showMessage('toast', seriesEnded ? 'Серия завершена. Итог опубликован.' : success);
+    showMessage(notice, seriesEnded ? 'Серия завершена. Итог опубликован.' : success);
   } catch (error) {
     if (session !== activeSession) return;
     if ([401, 403].includes(error.status)) logout('Доступ завершён. Войдите снова.', true);
-    else showMessage('toast', error.message, true);
+    else showMessage(notice, error.message, true);
   } finally {
     if (session === activeSession) { busy = false; render(state); }
   }
@@ -582,6 +609,19 @@ el('tournament-reset').addEventListener('click', () => {
 });
 for (const id of ['left', 'right']) el(id).addEventListener('input', updateScoreDraft);
 el('stream').addEventListener('input', () => { streamEdited = true; });
+el('promo-form').addEventListener('input', () => {
+  promoEdited = true;
+  showMessage('promo-feedback', '');
+  renderPromo();
+});
+el('promo-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const promo = { code: el('promo-code').value.trim(), reward: el('promo-reward').value.trim() };
+  send({ action: 'case-forge-promo', promo }, 'Промокод опубликован для эфира.', 'promo-feedback');
+});
+el('promo-hide').addEventListener('click', () => {
+  send({ action: 'case-forge-promo', promo: null }, 'Промокод убран из эфира.', 'promo-feedback');
+});
 el('broadcast-maps').addEventListener('change', () => {
   const match = matches.find(item => item.id === selectedId);
   if (!match) return;

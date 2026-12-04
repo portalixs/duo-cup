@@ -6,7 +6,7 @@
   --mint: #a5ffd1;
   --blue: #3c69f7;
   --red: #ee3b63;
-  --panel: #101925f2;
+  --panel: #142331f2;
   --hairline: #d6e8ff3b;
   --curve: cubic-bezier(.18, .83, .23, 1);
   --card-height: calc(var(--u) * 85);
@@ -316,20 +316,44 @@
   gap: calc(var(--u) * 7);
   width: calc(var(--u) * 146);
   height: calc(var(--u) * 34);
-  border: 1px solid #7095e66b;
+  border: 1px solid #6bbcff52;
   border-radius: calc(var(--u) * 4);
-  background: linear-gradient(101deg, #102350fa, #182e62fa 59%, #122148fa);
+  background: #142331f5;
   box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 5) #02081961;
   font: 620 calc(var(--u) * 17)/1 var(--display);
   letter-spacing: .025em;
   white-space: nowrap;
 }
-.broadcast-bug-top { top: 1.3vh; right: var(--edge); }
 .broadcast-bug-left { position: relative; margin-top: calc(var(--u) * 6); }
 .radar[hidden] + .broadcast-bug-left { margin-top: 0; }
 .bug-logo { display: grid; place-items: center; flex: none; width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
 .bug-logo img, .bug-logo svg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .bug-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; }
+
+.match-partner {
+  position: absolute;
+  top: 1.3vh;
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 5);
+  padding: calc(var(--u) * 3) calc(var(--u) * 6);
+  border: 1px solid #6bbcff52;
+  border-left: calc(var(--u) * 2) solid var(--cf-orange);
+  background: #142331f5;
+  color: var(--ink);
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: none;
+  pointer-events: auto;
+}
+.match-partner-mark { width: calc(var(--u) * 23); height: calc(var(--u) * 23); }
+.match-partner-copy { display: grid; gap: calc(var(--u) * 1); }
+.match-partner-copy small { font-size: calc(var(--u) * 7.5); font-weight: 700; letter-spacing: .06em; }
+.match-partner-copy small span { color: var(--cf-orange); }
+.match-partner-copy b { font-size: calc(var(--u) * 15); }
+.match-partner-url { color: #d2e2ed; font-size: calc(var(--u) * 10); }
+.match-partner-age { align-self: start; color: #b5c5d0; font-size: calc(var(--u) * 7.5); }
 
 .side-ct, .cards-ct { --side-accent: var(--blue); --side-fill: #294dbd; --side-dark: #162a68; }
 .side-t, .cards-t { --side-accent: var(--red); --side-fill: #b32046; --side-dark: #68122e; }

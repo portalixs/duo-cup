@@ -44,10 +44,15 @@
         <b id="round-result-name" class="round-result-name"></b>
       </div>
     </div>
-    <aside class="broadcast-bug broadcast-bug-top" aria-label="DUO CUP">
-      <svg class="bug-logo" viewBox="0 0 42 42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M11 5h20l6 6v20l-6 6H11l-6-6V11zm-2 8h24M9 29h24M14 9v24M28 9v24"/><path fill="currentColor" d="m17 16 4-3 4 3v10l-4 3-4-3z"/></svg>
-      <b class="bug-name">DUO CUP</b>
-    </aside>
+    <a class="match-partner" href="https://case-forge.ru/?utm_source=duo_cup&amp;utm_medium=stream&amp;utm_campaign=tournament" target="_blank" rel="noopener noreferrer" aria-label="DUO CUP × CaseForge — открыть сайт игры, 18+">
+      <img class="match-partner-mark" src="/case-forge-mark.svg" alt="">
+      <span class="match-partner-copy">
+        <small>DUO CUP <span>×</span></small>
+        <b class="cf-wordmark">Case<span>Forge</span></b>
+        <span class="match-partner-url">case-forge.ru</span>
+      </span>
+      <span class="match-partner-age">18+</span>
+    </a>
     <section id="cards-ct" class="cards cards-ct" aria-label="Игроки CT"></section>
     <section id="cards-t" class="cards cards-t" aria-label="Игроки T"></section>
     <div id="observer" class="observer" hidden>
@@ -71,17 +76,33 @@
       <div class="standby-station"><i aria-hidden="true"></i>54CS2</div>
       <p class="standby-meta">Counter-Strike 2 <b>2×2</b></p>
     </header>
-    <div class="standby-body">
-      <p class="standby-brand">DUO <span>CUP</span></p>
-      <h1 id="standby-message">Скоро начнём</h1>
-      <p id="standby-detail" class="standby-detail" hidden></p>
-      <div id="standby-map" class="standby-map" hidden>
-        <img id="standby-map-icon" alt="" hidden>
-        <div class="standby-map-copy">
-          <p id="standby-map-label" class="standby-map-label"></p>
-          <strong id="standby-map-name"></strong>
+    <div class="standby-stage">
+      <div class="standby-body">
+        <p class="standby-brand">DUO <span>CUP</span></p>
+        <h1 id="standby-message">Скоро начнём</h1>
+        <p id="standby-detail" class="standby-detail" hidden></p>
+        <div id="standby-map" class="standby-map" hidden>
+          <img id="standby-map-icon" alt="" hidden>
+          <div class="standby-map-copy">
+            <p id="standby-map-label" class="standby-map-label"></p>
+            <strong id="standby-map-name"></strong>
+          </div>
         </div>
       </div>
+      <a id="standby-offer" class="standby-offer" href="https://case-forge.ru/bonuses?utm_source=duo_cup#daily" target="_blank" rel="noopener noreferrer">
+        <div class="offer-brand">
+          <img src="/case-forge-mark.svg" alt="">
+          <b class="cf-wordmark">Case<span>Forge</span></b>
+          <span class="offer-age">18+</span>
+        </div>
+        <h2 id="offer-title">Награда дня</h2>
+        <strong id="offer-code" class="offer-code" hidden></strong>
+        <p id="offer-detail" class="offer-detail">Войдите и выберите 2 игровых предмета из&nbsp;4.</p>
+        <div class="offer-action">
+          <img id="offer-qr" src="/case-forge-qr.svg" alt="QR-код для перехода к награде дня">
+          <div><strong id="offer-action-label">Забрать в игре</strong><span>case-forge.ru <b aria-hidden="true">↗</b></span></div>
+        </div>
+      </a>
     </div>
     <footer class="standby-footer">
       <div id="standby-match" class="standby-match" aria-label="Текущая серия" hidden>

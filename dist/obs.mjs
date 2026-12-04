@@ -526,7 +526,27 @@ function paintStandbyMap(map) {
   }
 }
 
+function paintStandbyOffer(promo) {
+  const code = typeof promo?.code === 'string' ? promo.code.trim() : '';
+  const reward = typeof promo?.reward === 'string' ? promo.reward.trim() : '';
+  const active = Boolean(code && reward);
+  const offer = el('standby-offer');
+  const qr = el('offer-qr');
+  if (offer.hasAttribute('data-promo') !== active) {
+    offer.toggleAttribute('data-promo', active);
+    offer.href = active ? 'https://case-forge.ru/bonuses?utm_source=duo_cup#promocodes' : 'https://case-forge.ru/bonuses?utm_source=duo_cup#daily';
+    qr.src = active ? '/case-forge-code-qr.svg' : '/case-forge-qr.svg';
+    qr.alt = active ? 'QR-код для ввода промокода' : 'QR-код для перехода к награде дня';
+    setText(el('offer-title'), active ? 'Промокод эфира' : 'Награда дня');
+    setText(el('offer-action-label'), active ? 'Ввести код' : 'Забрать в игре');
+  }
+  el('offer-code').hidden = !active;
+  setText(el('offer-code'), active ? code : '');
+  setText(el('offer-detail'), active ? reward : 'Войдите и выберите 2 игровых предмета из 4.');
+}
+
 function renderStandby(state, match, final) {
+  paintStandbyOffer(state.caseForgePromo);
   const winner = final?.winner;
   const title = scene === 'match-wait' ? 'Ожидание начала матча' : scene === 'map-change' ? 'Смена карты' : null;
   const message = winner ? 'Турнир завершён' : match?.winner ? 'Серия завершена'
@@ -620,5 +640,9 @@ function render(state) {
 
 render(emptyState);
 if (!standby && !replayScene) setInterval(() => { updateClock(); paintEvents(); }, 100);
-watchState(render, failed => { if (failed && !standby) render(emptyState); }, standby ? 1800 : 100,
+watchState(render, failed => {
+  if (!failed) return;
+  if (standby) paintStandbyOffer(null);
+  else render(emptyState);
+}, standby ? 1800 : 100,
   { backgroundInterval: standby ? 4000 : 100 });
