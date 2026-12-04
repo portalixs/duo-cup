@@ -133,7 +133,7 @@ test('shows the last frag in a multi-kill at 50% after preparing the keyframe se
 });
 
 test('keeps the match on air when the capture is too short to include the kill window', async () => {
-  const { calls, connect } = fakeObs({ mediaDuration: 1100 });
+  const { calls, connect } = fakeObs({ mediaDuration: 990 });
   const replay = createObsReplay({}, connect);
   await replay.setEnabled(true);
   replay.ingest(game);
@@ -163,6 +163,25 @@ test('plays an accurately trimmed clip immediately even with a distant keyframe'
   assert.ok(!calls.some(call => call.type === 'SetMediaInputCursor'));
   await replay.setEnabled(false);
   assert.ok(await until(() => cleaned));
+});
+
+test('fits a brief freeze and probes duration without decoding the raw buffer in OBS', async () => {
+  let bounds;
+  const { calls, connect } = fakeObs({ preparedDuration: () => bounds.duration });
+  const trim = async (_file, window) => {
+    bounds = window;
+    return { path: 'trimmed.mp4', async cleanup() {} };
+  };
+  trim.probeDuration = async () => duration;
+  const replay = createObsReplay({}, connect, trim);
+  await replay.setEnabled(true);
+  replay.ingest(game);
+  finishRound(replay, [frag('short-window')]);
+  replay.ingest({ ...game, phase: 'freezetime', round: 2, clockEnd: Date.now() + 3000 });
+  assert.ok(await until(() => replay.status().lastAttempt?.outcome === 'playing', 2100));
+  assert.equal(bounds.duration, 650);
+  assert.ok(!calls.some(call => call.fields?.inputSettings?.local_file === 'clip-1.mkv'));
+  assert.ok(await until(() => !replay.current(), 1700));
 });
 
 test('tries the earlier saved frag when the final frag has no recording', async () => {

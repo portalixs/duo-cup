@@ -634,7 +634,8 @@ function render(state) {
   const nextCard = observed && cardNodes.get(playerKey(observed))?.querySelector('.player-frag');
   if (fragCard && fragCard !== nextCard) fragCard.hidden = true;
   fragCard = nextCard;
-  latestFrag = observed && game?.frags?.findLast(frag => frag.side === observed.side && frag.slot === observed.slot && frag.name === observed.name);
+  latestFrag = observed && game?.frags?.findLast(frag => frag.perspective !== 'victim' && frag.side === observed.side
+    && frag.slot === observed.slot && frag.name === observed.name);
   paintEvents();
 }
 

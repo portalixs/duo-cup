@@ -14,6 +14,7 @@ const sceneNames = {
   sceneStandby: '01 · Ожидание и перерыв', sceneMatch: '02 · Матч CS2',
   sceneWait: '03 · Ожидание матча', sceneChange: '04 · Смена карты',
 };
+const replaySceneName = '05 · Повтор';
 
 async function openCommentator(overlay) {
   const payload = app.isPackaged ? join(process.resourcesPath, 'duo-cup') : join(__dirname, '..');
@@ -32,6 +33,8 @@ async function openCommentator(overlay) {
   let obsProbe;
   let installer;
   let busy = false;
+  let restoringReplay;
+  let nextReplayRestore = 0;
 
   const reveal = value => value ? safeStorage.decryptString(Buffer.from(value, 'base64')) : '';
   const obsOptions = () => ({ port: settings.obsPort, password: reveal(settings.obsSecret) });
@@ -103,8 +106,21 @@ async function openCommentator(overlay) {
     finally { obsProbe = null; }
   }
 
+  function restoreReplay(status, obsStatus) {
+    if (!busy && settings.replayPreferred === true && status.owned && obsStatus.connected
+      && obsStatus.currentScene === sceneNames.sceneMatch && obsStatus.availableScenes.includes(replaySceneName)
+      && obsStatus.bufferAvailable && (!status.obs?.enabled || !obsStatus.bufferActive)
+      && !restoringReplay && Date.now() >= nextReplayRestore) {
+      restoringReplay = enableReplay().catch(error => console.warn(`Автоповтор OBS: ${error.message}`)).finally(() => {
+        nextReplayRestore = Date.now() + 5000;
+        restoringReplay = null;
+      });
+    }
+  }
+
   async function getStatus() {
     const [status, obsStatus] = await Promise.all([service.getStatus(), probeObs()]);
+    restoreReplay(status, obsStatus);
     const cfgDir = settings.cs2Path || detectedPath;
     const generated = join(runtime, 'gamestate_integration_duocup.cfg');
     const configured = cfgDir && setup.hasCurrentGameConfig(cfgDir, generated, join(obsDir, 'duocup_match_hud.cfg'));
@@ -113,6 +129,7 @@ async function openCommentator(overlay) {
         hasObsPassword: Boolean(settings.obsSecret), cs2Path: settings.cs2Path, obsCollection: collectionName() },
       service: status,
       obs: { ...obsStatus, replayEnabled: Boolean(status.obs?.enabled), replayPlaying: Boolean(status.obs?.playing),
+        replayPreferred: settings.replayPreferred === true,
         error: obsStatus.connectionError || status.obs?.error || obsStatus.error },
       hud: { running: overlay.isEnabled() }, cs2: { configured: Boolean(configured), detectedPath }, paths: { runtime },
     };
@@ -160,6 +177,7 @@ async function openCommentator(overlay) {
   async function applySettings(next) {
     if (JSON.stringify(next) === JSON.stringify(settings)) return { message: 'Настройки уже сохранены.' };
     const restart = ['siteUrl', 'publishSecret', 'obsPort', 'obsSecret'].some(key => next[key] !== settings[key]);
+    await restoringReplay;
     await obsProbe?.catch(() => {});
     writeJson(settingsFile, next);
     settings = next;
@@ -211,8 +229,32 @@ async function openCommentator(overlay) {
     return setup.installGameConfigs({ cfgDir, generatedCfg, hudCfg });
   }
 
+  function saveReplayPreference(enabled) {
+    if (settings.replayPreferred === enabled) return;
+    const next = { ...settings, replayPreferred: enabled };
+    writeJson(settingsFile, next);
+    settings = next;
+  }
+
+  async function enableReplay() {
+    const { scenes } = await requestObs('GetSceneList');
+    if (![sceneNames.sceneMatch, replaySceneName].every(name => scenes.some(scene => scene.sceneName === name))) {
+      throw new Error('Откройте коллекцию DUO CUP со сценами «Матч CS2» и «Повтор».');
+    }
+    if (!(await requestObs('GetReplayBufferStatus')).outputActive) {
+      await requestObs('StartReplayBuffer');
+      for (let attempt = 0; attempt < 10; attempt++) {
+        if ((await requestObs('GetReplayBufferStatus')).outputActive) break;
+        await new Promise(resolve => setTimeout(resolve, 140));
+      }
+    }
+    await service.requestControl({ action: 'obs-replay', enabled: true });
+    lastProbe = 0;
+  }
+
   const actions = {
-    startService: () => service.start(serviceOptions()), stopService: service.stop,
+    startService: () => service.start(serviceOptions()),
+    async stopService() { await restoringReplay; return service.stop(); },
     async setupFirstRun() {
       refreshLocations();
       const current = await service.getStatus();
@@ -316,18 +358,17 @@ async function openCommentator(overlay) {
     async openObsGuide() { await shell.openExternal('https://github.com/portalixs/duo-cup/blob/main/README.md#автоповтор-в-конце-раунда'); return {}; },
     async startReplayBuffer() { await requestObs('StartReplayBuffer'); lastProbe = 0; return { message: 'Буфер повтора запущен.' }; },
     async replayEnable() {
-      if (!(await requestObs('GetReplayBufferStatus')).outputActive) {
-        await requestObs('StartReplayBuffer');
-        for (let attempt = 0; attempt < 10; attempt++) {
-          if ((await requestObs('GetReplayBufferStatus')).outputActive) break;
-          await new Promise(resolve => setTimeout(resolve, 140));
-        }
-      }
-      await service.requestControl({ action: 'obs-replay', enabled: true });
-      lastProbe = 0;
+      await restoringReplay;
+      await enableReplay();
+      saveReplayPreference(true);
       return { message: 'Автоповтор включён.' };
     },
-    async replayDisable() { await service.requestControl({ action: 'obs-replay', enabled: false }); return { message: 'Автоповтор выключен.' }; },
+    async replayDisable() {
+      saveReplayPreference(false);
+      await restoringReplay;
+      if (service.ownsProcess()) await service.requestControl({ action: 'obs-replay', enabled: false });
+      return { message: 'Автоповтор выключен.' };
+    },
     async knife() { await service.requestControl({ action: 'obs-knife' }); return { message: 'Плашка ножевого отправлена в HUD.' }; },
   };
   for (const [key, name] of Object.entries(sceneNames)) {
@@ -376,16 +417,27 @@ async function openCommentator(overlay) {
   page.once('ready-to-show', () => page.show());
   page.on('close', event => { event.preventDefault(); page.hide(); });
   await page.loadFile(join(__dirname, 'commentator.html'));
+  const replayMonitor = setInterval(() => {
+    if (!busy && settings.replayPreferred === true && service.ownsProcess()) {
+      void Promise.all([service.getStatus(), probeObs()]).then(([status, obsStatus]) => restoreReplay(status, obsStatus)).catch(() => {});
+    }
+  }, 2500);
+  replayMonitor.unref();
+  if (settings.replayPreferred === true && !process.argv.includes('--resume-observer')) {
+    void run(actions.startService).catch(error => console.warn(`Служба DUO CUP: ${error.message}`));
+  }
   return {
     show() { if (page.isMinimized()) page.restore(); page.show(); page.focus(); },
     async resumeObserver() {
       await actions.startService();
       if (!service.ownsProcess()) return;
       if (!overlay.isEnabled()) overlay.toggle();
-      const buffer = await requestObs('GetReplayBufferStatus');
-      if (buffer.outputActive) await actions.replayEnable();
+      if (settings.replayPreferred === undefined && (await requestObs('GetReplayBufferStatus')).outputActive) await enableReplay();
     },
     async shutdown() {
+      clearInterval(replayMonitor);
+      busy = true;
+      await restoringReplay;
       await service.stop().catch(() => {});
       service.kill();
       obs?.close();

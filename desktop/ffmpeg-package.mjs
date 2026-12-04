@@ -49,7 +49,7 @@ export async function prepareWindowsFfmpeg(cacheDir) {
   const archive = join(cacheDir, archiveName);
   const gpl = join(cacheDir, 'FFmpeg-GPLv3.txt');
   await Promise.all([download(archive, archiveUrl, archiveHash), download(gpl, gplUrl, gplHash)]);
-  const binaries = ['ffmpeg.exe', ...libraries];
+  const binaries = ['ffmpeg.exe', 'ffprobe.exe', ...libraries];
   await run(join(process.env.SystemRoot || 'C:/Windows', 'System32', 'tar.exe'), [
     '-xf', archive, '-C', cacheDir, `${archiveFolder}/LICENSE.txt`, ...binaries.map(name => `${archiveFolder}/bin/${name}`),
   ], { windowsHide: true, timeout: 30_000 });

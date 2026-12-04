@@ -192,12 +192,14 @@ function render() {
   element('hud-toggle').textContent = hud.running ? 'Закрыть HUD' : 'Запустить HUD';
 
   const replayButton = element('replay-toggle');
-  replayButton.dataset.action = obs.replayEnabled ? 'replayDisable' : 'replayEnable';
-  replayButton.setAttribute('aria-pressed', String(Boolean(obs.replayEnabled)));
-  replayButton.textContent = obs.replayEnabled ? 'Выключить' : 'Включить';
+  const replayRequested = obs.replayEnabled || obs.replayPreferred;
+  replayButton.dataset.action = replayRequested ? 'replayDisable' : 'replayEnable';
+  replayButton.setAttribute('aria-pressed', String(Boolean(replayRequested)));
+  replayButton.textContent = replayRequested ? 'Выключить' : 'Включить';
   element('replay-state').textContent = obs.replayPlaying ? 'Повтор в эфире.' : obs.error || (!hasReplayScene ? 'Откройте коллекцию DUO CUP со сценой «05 · Повтор».'
-    : obs.replayEnabled && obs.currentScene && obs.currentScene !== scenes.get('sceneMatch') ? 'Для автоповторов выберите сцену «Матч CS2».'
+    : replayRequested && obs.currentScene && obs.currentScene !== scenes.get('sceneMatch') ? 'Для автоповторов выберите сцену «Матч CS2».'
       : obs.replayEnabled ? 'После раунда с записанным фрагом пульт покажет повтор.'
+      : obs.replayPreferred && appControl ? 'Ожидаем готовности OBS и буфера повтора.'
       : obs.bufferActive ? 'Буфер готов к автоматическим повторам.' : 'Запустите буфер повтора перед матчем.');
 
   element('clear-publish-label').hidden = !settings.hasPublishKey;
@@ -227,7 +229,7 @@ function render() {
         setupFirstRun: !service.occupied && !externalService && !service.restartRequired && !changed,
         startService: !service.running && !service.occupied, stopService: service.owned, openControl: true,
         launchCs2: true, launchObs: obs.installed, installObs: true, toggleHud: hud.running || service.running,
-        replayEnable: appControl && obs.connected && obs.bufferAvailable !== false && hasReplayScene, replayDisable: appControl,
+        replayEnable: appControl && obs.connected && obs.bufferAvailable !== false && hasReplayScene, replayDisable: appControl || obs.replayPreferred,
           startReplayBuffer: obs.connected && obs.bufferAvailable !== false && !obs.bufferActive,
           knife: appControl && Boolean(service.active) && mayKnife && !obs.replayPlaying,
         installCs2: appControl && hasCs2Path && !changed,

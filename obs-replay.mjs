@@ -12,19 +12,24 @@ const saveTailMs = 760;
 const leadMs = 940;
 const minimumLeadMs = 530;
 const visibleTailMs = 550;
+const compactLeadMs = 300;
+const compactTailMs = 250;
+const minimumTailMs = 170;
 const freezeOverlapMs = 6500;
 const statusPollMs = 40;
 const roundSettleMs = 850;
 const mediaAction = action => `OBS_WEBSOCKET_MEDIA_INPUT_ACTION_${action}`;
 
-function clipWindow(duration, candidate, capture, returnedAt) {
+function clipWindow(duration, candidate, capture, returnedAt, compact) {
   const afterFrag = capture.at - candidate.at;
-  if (afterFrag < 580 || !Number.isFinite(duration) || duration <= afterFrag + minimumLeadMs) return null;
+  if (afterFrag < 580 || !Number.isFinite(duration) || duration <= afterFrag + compactLeadMs) return null;
   const frag = duration - afterFrag;
-  const first = Math.max(0, frag - leadMs, frag + returnedAt + 150 - candidate.at);
-  const lastStart = frag - minimumLeadMs;
+  const minimumStart = Math.max(0, frag + returnedAt + 150 - candidate.at);
+  const useCompact = compact || minimumStart > frag - minimumLeadMs;
+  const first = Math.max(minimumStart, frag - (useCompact ? 400 : leadMs));
+  const lastStart = frag - (useCompact ? compactLeadMs : minimumLeadMs);
   if (first > lastStart) return null;
-  return { first, lastStart, last: frag + visibleTailMs };
+  return { first, lastStart, last: frag + (useCompact ? compactTailMs : visibleTailMs), frag };
 }
 
 export function createObsReplay(config, connect = createObsConnection, trimClip = null) {
@@ -155,30 +160,49 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
     await clip.cleanup().catch(() => {});
   }
 
-  async function prepareClip(run, candidate, capture) {
+  async function prepareClip(run, candidate, capture, revealDelay) {
     await request('SetInputMute', { ...media, inputMuted: true });
     const load = path => request('SetInputSettings', { ...media, inputSettings: {
       local_file: path, is_local_file: true, speed_percent: slowPercent,
       restart_on_activate: false, close_when_inactive: false, clear_on_media_end: false, looping: false,
     }, overlay: true });
 
-    await load(capture.path);
-    const status = await mediaReady(run);
-    let window = clipWindow(status?.mediaDuration, candidate, capture, returnedAt);
+    const signal = run.abort.signal;
+    const probedDuration = await trimClip?.probeDuration?.(capture.path, { signal }).catch(() => null);
+    if (!preloading(run)) return null;
+    let originalLoaded = false;
+    async function loadOriginal() {
+      await load(capture.path);
+      originalLoaded = true;
+      return mediaReady(run);
+    }
+    const duration = probedDuration ?? (await loadOriginal())?.mediaDuration;
+    const timeLeft = airUntil(run.round) - Date.now() - revealDelay - run.transitionMs;
+    let window = clipWindow(duration, candidate, capture, returnedAt, timeLeft < 4100);
     if (!window || !preloading(run)) return null;
 
     if (trimClip) {
-      const duration = window.last - window.first;
-      run.trimmed = await trimClip(capture.path, { start: window.first, duration }).catch(() => null);
-      if (run.trimmed) {
-        if (!preloading(run)) { await releaseTrimmed(run); return null; }
+      if (originalLoaded) {
+        await request('SetInputSettings', { ...media, inputSettings: { local_file: '' }, overlay: true });
+        originalLoaded = false;
+      }
+      const interval = window.last - window.first;
+      const trimmed = await trimClip(capture.path, { start: window.first, duration: interval }, { signal }).catch(() => null);
+      if (!preloading(run)) {
+        await trimmed?.cleanup().catch(() => {});
+        return null;
+      }
+      if (trimmed) {
+        run.trimmed = trimmed;
         await load(run.trimmed.path);
-        if (!await mediaReady(run, duration)) return null;
-        window = { first: 0, lastStart: window.lastStart - window.first, last: duration };
+        if (await mediaReady(run, interval)) {
+          window = { first: 0, lastStart: window.lastStart - window.first, last: interval, frag: window.frag - window.first };
+        } else await releaseTrimmed(run);
       }
     }
 
     // OBS seeks to the preceding keyframe. Play off air through any excess lead-in.
+    if (!run.trimmed && !originalLoaded && (!preloading(run) || !await loadOriginal())) return null;
     if (window.first > 0) await request('SetMediaInputCursor', { ...media, mediaCursor: Math.floor(window.lastStart) }, 850);
     while (preloading(run)) {
       const status = await request('GetMediaInputStatus', media, 600);
@@ -190,7 +214,8 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
           const paused = await request('GetMediaInputStatus', media, 600);
           if (paused.mediaCursor > window.lastStart + 65) return null;
           if (paused.mediaState === 'OBS_MEDIA_STATE_PAUSED' && paused.mediaCursor >= window.first - 35) {
-            return { duration: (window.last - paused.mediaCursor) * 100 / slowPercent };
+            return { duration: (window.last - paused.mediaCursor) * 100 / slowPercent,
+              minimumDuration: (window.frag + minimumTailMs - paused.mediaCursor) * 100 / slowPercent };
           }
           await wait(statusPollMs);
         }
@@ -205,6 +230,7 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
     if (showing !== run || run.finishing) return;
     run.finishing = true;
     run.cancelled = true;
+    run.abort.abort();
     clearTimeout(run.timer);
     try {
       if (run.switchRequest) await run.switchRequest.catch(() => {});
@@ -234,7 +260,7 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
 
   async function play(round) {
     if (showing || !canAir(round) || Date.now() < nextConnectionAttempt) return;
-    const run = { round, switched: false, started: false, cancelled: false, transitionMs: 0 };
+    const run = { round, switched: false, started: false, cancelled: false, transitionMs: 0, abort: new AbortController() };
     showing = run;
     try {
       if (await scene() !== matchScene) {
@@ -246,6 +272,8 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
       const cutMs = stinger && Number.isSafeInteger(transition.transitionSettings?.transition_point)
         && transition.transitionSettings?.tp_type === 0 ? Math.min(1500, transition.transitionSettings.transition_point) : stinger ? 425 : 0;
       run.transitionMs = stinger ? Math.max(870, cutMs + 450) : Math.min(1000, transition.transitionDuration ?? 0);
+      // Keep the shot on screen even when the short clip has very little lead-in.
+      const revealDelay = stinger ? run.transitionMs : 0;
 
       await wait(Math.max(0, round.at + roundSettleMs - Date.now()));
       const attempted = new Set();
@@ -258,13 +286,14 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
         if (!preloading(run) || await scene() !== matchScene) return;
         if (!capture) continue;
         run.prepared = true;
-        const clip = await prepareClip(run, candidate, capture);
+        const clip = await prepareClip(run, candidate, capture, revealDelay);
         if (!clip) {
           recordAttempt(round.round, 'clip-not-ready');
           continue;
         }
         if (!preloading(run) || await scene() !== matchScene) return;
-        if (Date.now() + cutMs + clip.duration + run.transitionMs > airUntil(round)) {
+        const duration = Math.min(clip.duration, airUntil(round) - Date.now() - revealDelay - run.transitionMs);
+        if (duration < clip.minimumDuration) {
           recordAttempt(round.round, 'not-enough-freeze-time');
           continue;
         }
@@ -274,13 +303,13 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
         const switchedAt = Date.now();
         run.switchRequest = request('SetCurrentProgramScene', { sceneName: replayScene });
         await run.switchRequest;
-        await wait(Math.max(0, switchedAt + cutMs - Date.now()));
+        await wait(Math.max(0, switchedAt + revealDelay - Date.now()));
         if (run.cancelled || !canAir(round)) return;
         await playback('PLAY');
         if (run.cancelled) return;
         run.started = true;
         recordAttempt(round.round, 'playing');
-        run.timer = setTimeout(() => { void finish(run); }, clip.duration);
+        run.timer = setTimeout(() => { void finish(run); }, duration);
         return;
       }
     } finally {

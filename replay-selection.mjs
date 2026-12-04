@@ -29,7 +29,7 @@ function selectHighlights(candidates, result, players) {
     return {
       ...candidate,
       title: clutch ? `Клатч 1×${candidate.clutch}`
-        : closesRound && eliminated && candidate.count === 1 ? 'Последний фраг' : candidate.title,
+        : closesRound && eliminated && candidate.count === 1 && candidate.perspective !== 'victim' ? 'Последний фраг' : candidate.title,
       priority: candidate.priority + (clutch ? 28 : 0) + (closesRound ? 8 : 0),
     };
   }).sort((a, b) => b.priority - a.priority || b.at - a.at);
@@ -112,6 +112,12 @@ export function createReplaySelector() {
       if (!frag.id || round.seen.has(frag.id) || !Number.isFinite(frag.at) || frag.at > now || frag.at < round.began ||
           now - frag.at > 1700 || !Number.isSafeInteger(frag.count) || frag.count < 1) continue;
       round.seen.add(frag.id);
+      if (frag.perspective === 'victim') {
+        const candidate = { id: frag.id, at: frag.at, matchId, mapId, round: round.number,
+          name: frag.name, side: frag.side, count: 1, clutch: 0, perspective: 'victim', title: 'Фраг с ракурса жертвы', priority: 1 };
+        response.capture ??= candidate;
+        continue;
+      }
       round.frags = round.frags.filter(item => frag.at - item.at <= multiKillWindow);
       const recent = round.frags.filter(item => item.pov === pov && observerKey(item) === observerKey(frag));
       const clutch = Math.max(clutchOpponents(frag, before), ...recent.map(item => item.clutch));

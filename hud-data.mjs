@@ -3,8 +3,8 @@ const side = value => value === 'CT' || value === 'T';
 const normalized = name => name.normalize('NFKC').trim().toLowerCase();
 const opposite = value => value === 'CT' ? 'T' : 'CT';
 const bombStates = ['carried', 'dropped', 'planting', 'planted', 'defusing', 'defused', 'exploded'];
-const playablePhases = ['live', 'bomb', 'defuse', 'over', 'gameover'];
 const roundEndPhases = ['over', 'intermission', 'halftime', 'gameover'];
+const playablePhases = ['live', 'bomb', 'defuse', ...roundEndPhases];
 const roundReasons = { elimination: 'elimination', time: 'time', bomb: 'exploded', defuse: 'defused', rescue: 'rescue' };
 
 function countdownEnd(value, now) {
@@ -101,36 +101,51 @@ function readRoundMvp(players, baseline, current) {
   return { name: winner.name, side: winner.side, roundKills: stats('roundKills'), roundDamage: stats('roundDamage') };
 }
 
-function killDelta(player, previous) {
-  if (player.roundKills != null && previous.roundKills != null) return player.roundKills - previous.roundKills;
-  return player.kills != null && previous.kills != null ? player.kills - previous.kills : 0;
+function killDelta(player, previous, totals) {
+  const tally = totals.get(player.key) ?? { round: previous.roundKills, match: previous.kills, seen: 0 };
+  // The two counters can arrive in separate packets. Track the same kills from a common baseline.
+  if (tally.round == null && player.roundKills != null) tally.round = player.roundKills - tally.seen;
+  if (tally.match == null && player.kills != null) tally.match = player.kills - tally.seen;
+  const round = player.roundKills == null ? 0 : player.roundKills - tally.round;
+  const match = player.kills == null ? 0 : player.kills - tally.match;
+  const seen = Math.max(tally.seen, round, match);
+  const amount = seen - tally.seen;
+  tally.seen = seen;
+  totals.set(player.key, tally);
+  return amount;
 }
 
-function readFrag(players, previous, now, eventId) {
+function readFrag(players, previous, totals, now, eventId) {
   const observed = players.find(player => player.observed);
-  const before = observed && previous.find(player => player.key === observed.key);
-  if (!before?.observed || before.side !== observed.side) return null;
-
-  const amount = killDelta(observed, before);
-  if (amount < 1) return null;
+  const watched = previous.find(player => player.observed);
+  const before = new Map(previous.map(player => [player.key, player]));
 
   // GSI reports counters. Name a victim only when one enemy death matches one scoring player in this update.
   const deaths = [];
-  let scorers = 0;
+  const scorers = [];
   for (const player of players) {
-    const old = previous.find(candidate => candidate.key === player.key);
+    const old = before.get(player.key);
     if (!old || old.side !== player.side) continue;
-    if (killDelta(player, old) > 0) scorers += 1;
+    const amount = killDelta(player, old, totals);
+    if (amount > 0) scorers.push({ player, amount });
     if ((player.deaths != null && old.deaths != null && player.deaths > old.deaths) ||
         (old.health > 0 && player.health === 0)) deaths.push(player);
   }
-  const victim = amount === 1 && scorers === 1 && deaths.length === 1 && deaths[0].side !== observed.side ? deaths[0].name : null;
-  const headshots = observed.roundHeadshots != null && before.roundHeadshots != null
-    ? observed.roundHeadshots - before.roundHeadshots : null;
+  const observedKill = watched?.key === observed?.key ? scorers.find(item => item.player === observed) : null;
+  const singleKill = scorers.length === 1 && scorers[0].amount === 1 ? scorers[0] : null;
+  const victim = singleKill && deaths.length === 1 && deaths[0].side !== singleKill.player.side ? deaths[0] : null;
+  // The camera may switch in the packet that reports a death, so check the preceding POV.
+  const victimPov = !observedKill && watched?.health > 0 && victim?.key === watched.key;
+  const kill = observedKill ?? (victimPov ? singleKill : null);
+  if (!kill) return null;
+  const { player, amount } = kill;
+  const old = before.get(player.key);
+  const headshots = player.roundHeadshots != null && old.roundHeadshots != null ? player.roundHeadshots - old.roundHeadshots : null;
   return {
-    id: eventId(), at: now, name: observed.name, side: observed.side, slot: observed.slot,
-    count: amount, roundKills: observed.roundKills, victim,
+    id: eventId(), at: now, name: player.name, side: player.side, slot: player.slot,
+    count: amount, roundKills: player.roundKills, victim: victim?.name ?? null,
     headshots: headshots != null && headshots >= 0 && headshots <= amount ? headshots : null,
+    ...(victimPov && { perspective: 'victim' }),
   };
 }
 
@@ -139,6 +154,7 @@ function createHudEvents() {
   let bomb = null;
   let roundResult = null;
   let mvpBaseline = new Map();
+  const killTotals = new Map();
   let frags = [];
   let sequence = 0;
 
@@ -156,7 +172,10 @@ function createHudEvents() {
     const startsRound = phase === 'freezetime' || (roundEndPhases.includes(previous?.phase) && !roundEndPhases.includes(phase));
     const keepRound = sameRound && !startsRound;
     const keepBomb = keepRound || (sameMap && previous.phase === phase && phase === 'freezetime');
-    if (!keepRound) mvpBaseline = new Map();
+    if (!keepRound) {
+      mvpBaseline = new Map();
+      killTotals.clear();
+    }
     const priorMvp = keepRound ? roundResult?.mvp : null;
     bomb = readBomb(payload, players, phase, clockEnd, keepBomb ? bomb : null, now, eventId);
     roundResult = readRoundResult(payload, { ct, t, total }, phase, bomb, sameMap ? previous : null,
@@ -169,7 +188,7 @@ function createHudEvents() {
     }
     frags = keepRound ? frags.filter(frag => now - frag.at < 7000) : [];
     if (keepRound && playablePhases.includes(previous.phase) && playablePhases.includes(phase)) {
-      const frag = readFrag(players, previous.players, now, eventId);
+      const frag = readFrag(players, previous.players, killTotals, now, eventId);
       if (frag) frags = [...frags.slice(-4), frag];
     }
     previous = { identity, ct, t, total, phase, players, at: now };
