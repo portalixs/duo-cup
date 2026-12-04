@@ -1,4 +1,4 @@
-export const emptyState = { results: {}, rounds: [], active: null, game: null, started: false, streamUrl: '', caseForgePromo: null };
+export const emptyState = { results: {}, rounds: [], active: null, lastInterviewMatchId: null, game: null, started: false, streamUrl: '', caseForgePromo: null };
 
 export function stageName(id) {
   if (id.startsWith('F')) return 'Финал';

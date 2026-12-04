@@ -14,6 +14,7 @@ const obsTemplates = [
   ['DUO CUP · CS2 4K', 'DUO-CUP-4K.json'],
 ];
 const requiredScenes = ['01 · Ожидание и перерыв', '02 · Матч CS2', '03 · Ожидание матча', '04 · Смена карты', '05 · Повтор'];
+const interviewSceneName = '06 · Интервью с победителем';
 const stingerName = 'DUO CUP · Диагональная волна';
 const stingerFile = 'duo-cup-wave.webm';
 
@@ -200,7 +201,8 @@ async function findObsCollections(configDir) {
     try {
       const collection = JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/, ''));
       if (typeof collection.name === 'string' && collection.name) {
-        return { name: collection.name, path, templateName: obsTemplateName(collection) };
+        return { name: collection.name, path, templateName: obsTemplateName(collection),
+          hasInterview: collection.sources?.some(source => source.id === 'scene' && source.name === interviewSceneName) === true };
       }
     } catch { return null; }
     return null;
@@ -234,6 +236,38 @@ function prepareStinger(collection, path) {
   return true;
 }
 
+// Keep existing sources, IDs, transforms and scene selection when upgrading an installed collection.
+function addInterviewScene(collection, template) {
+  if (collection.sources.some(source => source.name === interviewSceneName && source.id === 'scene')) return false;
+  const previousScenes = collection.sources.filter(source => source.id === 'scene');
+  const scene = structuredClone(template.sources.find(source => source.name === interviewSceneName));
+  function insert(source) {
+    if (collection.sources.some(other => other.name === source.name)) {
+      throw new Error(`Имя «${source.name}» занято другим источником OBS. Переименуйте его и повторите подготовку.`);
+    }
+    if (collection.sources.some(other => other.uuid === source.uuid)) source.uuid = randomUUID();
+    collection.sources.push(source);
+    return source;
+  }
+  for (const item of scene.settings.items) {
+    const original = template.sources.find(source => source.uuid === item.source_uuid);
+    let existing = collection.sources.find(source => source.id === original.id && source.uuid === original.uuid)
+      ?? collection.sources.find(source => source.id === original.id && source.name === original.name);
+    if (!existing && original.id === 'wasapi_input_capture') {
+      const matchItems = previousScenes.find(source => source.name === '02 · Матч CS2')?.settings?.items ?? [];
+      existing = collection.sources.find(source => source.id === original.id &&
+        matchItems.some(reference => reference.source_uuid === source.uuid || reference.name === source.name));
+    }
+    const linked = existing ?? insert(structuredClone(original));
+    item.name = linked.name;
+    item.source_uuid = linked.uuid;
+  }
+  insert(scene);
+  collection.scene_order ??= previousScenes.map(({ name }) => ({ name }));
+  collection.scene_order.push({ name: scene.name });
+  return true;
+}
+
 async function writeObsFile(path, data) {
   const temporary = `${path}.${randomUUID()}.tmp`;
   try {
@@ -249,7 +283,7 @@ async function prepareObsCollections({ sourceDir, configDir }) {
   const templates = await Promise.all(obsTemplates.map(async ([name, filename]) => {
     const path = join(sourceDir, filename);
     const collection = JSON.parse(await readFile(path, 'utf8'));
-    if (obsTemplateName(collection) !== name || collection.name !== name) throw new Error('Файл коллекции DUO CUP повреждён.');
+    if (obsTemplateName(collection) !== name || collection.name !== name || !collection.sources.some(source => source.id === 'scene' && source.name === interviewSceneName)) throw new Error('Файл коллекции DUO CUP повреждён.');
     return { name, collection, filename };
   }));
   const existing = await findObsCollections(configDir);
@@ -272,8 +306,10 @@ async function prepareObsCollections({ sourceDir, configDir }) {
       if (!running) {
         const data = await readFile(installed.path, 'utf8');
         const collection = JSON.parse(data.replace(/^\uFEFF/, ''));
-        if (prepareStinger(collection, stingerPath)) {
-          const backup = `${installed.path}.before-duo-cup-wave.bak`;
+        const addedInterview = addInterviewScene(collection, template.collection);
+        const updatedStinger = prepareStinger(collection, stingerPath);
+        if (addedInterview || updatedStinger) {
+          const backup = `${installed.path}.before-duo-cup-${addedInterview ? 'interview' : 'wave'}.bak`;
           try { await writeFile(backup, data, { flag: 'wx' }); }
           catch (error) { if (error.code !== 'EEXIST') throw error; }
           await writeObsFile(installed.path, `${JSON.stringify(collection, null, 2)}\n`);
@@ -311,5 +347,5 @@ async function prepareObsCollections({ sourceDir, configDir }) {
 
 module.exports = {
   findCs2, normalizeCs2Path, hasCurrentGameConfig, installGameConfigs,
-  findObs, obsRunning, findObsCollections, prepareObsCollections,
+  findObs, obsRunning, findObsCollections, prepareObsCollections, addInterviewScene,
 };

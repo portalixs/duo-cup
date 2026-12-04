@@ -13,6 +13,7 @@ const tournamentSite = 'https://cup.inf54.ru';
 const sceneNames = {
   sceneStandby: '01 · Ожидание и перерыв', sceneMatch: '02 · Матч CS2',
   sceneWait: '03 · Ожидание матча', sceneChange: '04 · Смена карты',
+  sceneInterview: '06 · Интервью с победителем',
 };
 const replaySceneName = '05 · Повтор';
 
@@ -74,7 +75,7 @@ async function openCommentator(overlay) {
     obsProbe = (async () => {
       if (!obsExe) obsExe = setup.findObs();
       const collections = await setup.findObsCollections();
-      const scenesReady = collections.some(item => item.templateName === collectionName());
+      const scenesReady = collections.some(item => item.templateName === collectionName() && item.hasInterview);
       const running = await setup.obsRunning().catch(() => null);
       const profile = await obsSetup.readObsProfile().catch(() => null);
       const next = { connected: false, bufferActive: false, running, installed: Boolean(obsExe || running), scenesReady, profileReady: Boolean(profile?.ready) };

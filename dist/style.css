@@ -176,7 +176,6 @@ p, h1, h2, h3 { margin: 0; }
 .forge-action { display: flex; align-items: center; gap: 11px; }
 .forge-cta { display: inline-flex; align-items: center; gap: 22px; padding: 9px 15px; border-radius: 7px; color: #142331; background: #ffb363; font-size: .9rem; font-weight: 750; }
 .forge-banner:hover .forge-cta, .forge-banner:focus-visible .forge-cta { background: #ffca8e; }
-.forge-age { color: #c0d0dc; font-size: .79rem; font-weight: 650; }
 
 .tournament-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); align-items: start; gap: clamp(24px, 3.2vw, 44px); margin-top: clamp(35px, 5vw, 68px); }
 .section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }

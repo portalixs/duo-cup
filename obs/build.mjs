@@ -41,13 +41,21 @@ const replayClip = source('DUO CUP · клип повтора', 'ffmpeg_source',
   looping: false,
 });
 const replayOverlay = source('DUO CUP · плашка повтора', 'browser_source', browser('?scene=replay'));
+const interview = source('DUO CUP · графика интервью', 'browser_source', browser('?scene=interview', true));
+const guestCall = source('Интервью · окно звонка', 'window_capture', {
+  window: '', priority: 0, method: 2, cursor: false, client_area: true, capture_audio: false,
+});
+const guestVoice = source('Интервью · звук звонка', 'wasapi_process_output_capture', { window: '', priority: 0 });
 const microphone = source('Комментатор · микрофон', 'wasapi_input_capture', { device_id: 'default' });
 
 function scene(name, sources) {
   const items = sources.map((input, index) => ({
-    name: input.name, source_uuid: input.uuid, id: index + 1, visible: true, locked: false,
+    name: input.name, source_uuid: input.uuid, id: index + 1, visible: input !== guestCall && input !== guestVoice, locked: false,
     pos: { x: 0, y: 0 }, scale: { x: 1, y: 1 }, rot: 0, align: 5, bounds_align: 0,
-    bounds_type: input === microphone ? noBounds : scaleInner, bounds: canvas,
+    bounds_type: input === microphone || input === guestVoice ? noBounds : scaleInner, bounds: canvas,
+    // Guest video sits over the browser frame at the same normalized position on both canvases.
+    ...(input === guestCall && { pos: { x: canvas.x * 948 / 1920, y: canvas.y * 250 / 1080 },
+      bounds: { x: canvas.x * 864 / 1920, y: canvas.y * 486 / 1080 } }),
   }));
   return source(name, 'scene', { id_counter: items.length, custom_size: false, items });
 }
@@ -60,11 +68,12 @@ const scenes = [
   scene('03 · Ожидание матча', [matchWait, microphone]),
   scene('04 · Смена карты', [mapChange, microphone]),
   scene('05 · Повтор', [replayClip, replayOverlay, microphone]),
+  scene('06 · Интервью с победителем', [interview, guestCall, guestVoice, microphone]),
 ];
 const collection = {
   name: use4k ? 'DUO CUP · CS2 4K' : 'DUO CUP · CS2', resolution: canvas, current_scene: start.name, current_program_scene: start.name,
   scene_order: scenes.map(({ name }) => ({ name })),
-  sources: [capture, overlay, standby, microphone, matchWait, mapChange, replayClip, replayOverlay, ...scenes],
+  sources: [capture, overlay, standby, microphone, matchWait, mapChange, replayClip, replayOverlay, interview, guestCall, guestVoice, ...scenes],
   groups: [], transitions: [], quick_transitions: [], transition_duration: 250,
 };
 writeFileSync(output, `${JSON.stringify(collection, null, 2)}\n`);

@@ -21,6 +21,9 @@
     },
     {
       "name": "05 · Повтор"
+    },
+    {
+      "name": "06 · Интервью с победителем"
     }
   ],
   "sources": [
@@ -166,6 +169,58 @@
         "fps": 60,
         "shutdown": false,
         "restart_when_active": false
+      },
+      "enabled": true,
+      "muted": false,
+      "volume": 1,
+      "mixers": 255
+    },
+    {
+      "name": "DUO CUP · графика интервью",
+      "uuid": "aa420895-619b-4b19-91be-bcd6df1c77ac",
+      "id": "browser_source",
+      "versioned_id": "browser_source",
+      "settings": {
+        "is_local_file": false,
+        "url": "http://127.0.0.1:8787/obs?scene=interview",
+        "width": 1920,
+        "height": 1080,
+        "fps_custom": true,
+        "fps": 60,
+        "shutdown": false,
+        "restart_when_active": true
+      },
+      "enabled": true,
+      "muted": false,
+      "volume": 1,
+      "mixers": 255
+    },
+    {
+      "name": "Интервью · окно звонка",
+      "uuid": "a6de632b-d338-43ee-af0f-5ac1de732326",
+      "id": "window_capture",
+      "versioned_id": "window_capture",
+      "settings": {
+        "window": "",
+        "priority": 0,
+        "method": 2,
+        "cursor": false,
+        "client_area": true,
+        "capture_audio": false
+      },
+      "enabled": true,
+      "muted": false,
+      "volume": 1,
+      "mixers": 255
+    },
+    {
+      "name": "Интервью · звук звонка",
+      "uuid": "cb4364a9-455f-4c4f-90a9-76d48940426f",
+      "id": "wasapi_process_output_capture",
+      "versioned_id": "wasapi_process_output_capture",
+      "settings": {
+        "window": "",
+        "priority": 0
       },
       "enabled": true,
       "muted": false,
@@ -502,6 +557,114 @@
             "name": "Комментатор · микрофон",
             "source_uuid": "7591685f-8e5c-4c1b-ae8a-aaea60164311",
             "id": 3,
+            "visible": true,
+            "locked": false,
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "rot": 0,
+            "align": 5,
+            "bounds_align": 0,
+            "bounds_type": 0,
+            "bounds": {
+              "x": 3840,
+              "y": 2160
+            }
+          }
+        ]
+      },
+      "enabled": true,
+      "muted": false,
+      "volume": 1,
+      "mixers": 255
+    },
+    {
+      "name": "06 · Интервью с победителем",
+      "uuid": "c4e68efc-df0d-4b4d-b9bd-a8dfe4a5cdea",
+      "id": "scene",
+      "versioned_id": "scene",
+      "settings": {
+        "id_counter": 4,
+        "custom_size": false,
+        "items": [
+          {
+            "name": "DUO CUP · графика интервью",
+            "source_uuid": "aa420895-619b-4b19-91be-bcd6df1c77ac",
+            "id": 1,
+            "visible": true,
+            "locked": false,
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "rot": 0,
+            "align": 5,
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "bounds": {
+              "x": 3840,
+              "y": 2160
+            }
+          },
+          {
+            "name": "Интервью · окно звонка",
+            "source_uuid": "a6de632b-d338-43ee-af0f-5ac1de732326",
+            "id": 2,
+            "visible": false,
+            "locked": false,
+            "pos": {
+              "x": 1896,
+              "y": 500
+            },
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "rot": 0,
+            "align": 5,
+            "bounds_align": 0,
+            "bounds_type": 2,
+            "bounds": {
+              "x": 1728,
+              "y": 972
+            }
+          },
+          {
+            "name": "Интервью · звук звонка",
+            "source_uuid": "cb4364a9-455f-4c4f-90a9-76d48940426f",
+            "id": 3,
+            "visible": false,
+            "locked": false,
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "rot": 0,
+            "align": 5,
+            "bounds_align": 0,
+            "bounds_type": 0,
+            "bounds": {
+              "x": 3840,
+              "y": 2160
+            }
+          },
+          {
+            "name": "Комментатор · микрофон",
+            "source_uuid": "7591685f-8e5c-4c1b-ae8a-aaea60164311",
+            "id": 4,
             "visible": true,
             "locked": false,
             "pos": {

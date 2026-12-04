@@ -11,6 +11,7 @@ const scenes = new Map([
   ['sceneMatch', '02 · Матч CS2'],
   ['sceneWait', '03 · Ожидание матча'],
   ['sceneChange', '04 · Смена карты'],
+  ['sceneInterview', '06 · Интервью с победителем'],
 ]);
 const phaseNames = {
   warmup: 'разминка', freezetime: 'закуп', live: 'идёт раунд', over: 'конец раунда', gameover: 'карта завершена',
@@ -75,7 +76,7 @@ function renderSources(port) {
   sourcePort = port;
   const sources = [
     ['Графика матча', ''], ['Заставка', '?scene=standby'], ['Ожидание матча', '?scene=match-wait'],
-    ['Смена карты', '?scene=map-change'], ['Плашка повтора', '?scene=replay'],
+    ['Смена карты', '?scene=map-change'], ['Плашка повтора', '?scene=replay'], ['Интервью с победителем', '?scene=interview'],
   ];
   sourceList.replaceChildren(...sources.map(([title, query]) => {
     const url = `http://127.0.0.1:${port}/obs${query}`;
@@ -187,6 +188,7 @@ function render() {
     : siteMissingKey ? 'Укажите ключ publish с сервера турнира.' : service.publishStatus || settings.siteUrl;
   element('scenes-hint').textContent = !obs.connected ? 'Для переключения сцен подключите OBS WebSocket.'
     : availableScenes && [...scenes.values()].some(scene => !availableScenes.has(scene)) ? 'Откройте коллекцию DUO CUP со всеми сценами.'
+      : obs.currentScene === scenes.get('sceneInterview') ? 'В OBS выберите приложение гостя в «Интервью · звук звонка» и включите источник. Для видео включите также «Интервью · окно звонка».'
       : 'Выбранная сцена сразу появится в программе OBS.';
   element('hud-state').textContent = hud.running ? 'HUD включён. Сочетание Ctrl+Shift+F10 управляет видимостью.' : 'Графика поверх окна игры на экране наблюдателя.';
   element('hud-toggle').textContent = hud.running ? 'Закрыть HUD' : 'Запустить HUD';

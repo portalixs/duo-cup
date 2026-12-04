@@ -1,4 +1,5 @@
 import { emptyState, readEvent, recordedSeriesScore, resolveMatches, safe, stageName, watchState } from './model.mjs';
+import { interviewGuest } from './interview.mjs';
 import { paintResults } from './hud-results.mjs';
 import { paintRoundMvp } from './hud-mvp.mjs';
 import { createObsTransitions } from './obs-transitions.mjs';
@@ -6,7 +7,8 @@ import { createObsTransitions } from './obs-transitions.mjs';
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const scene = params.get('scene');
-const standby = ['standby', 'match-wait', 'map-change'].includes(scene);
+const interview = scene === 'interview';
+const standby = interview || ['standby', 'match-wait', 'map-change'].includes(scene);
 const replayScene = scene === 'replay';
 const desktop = params.get('surface') === 'desktop';
 const phases = { warmup: 'Разминка', freezetime: 'Закуп', intermission: 'Смена сторон', halftime: 'Смена сторон',
@@ -36,6 +38,8 @@ async function optionalJson(url, fallback) {
 }
 
 el('standby').hidden = !standby;
+el('interview-seat').hidden = !interview;
+el('standby').classList.toggle('interview', interview);
 el('replay').hidden = !replayScene;
 el('match-graphic').hidden = standby || replayScene || desktop;
 const [event, assets, media] = await Promise.all([
@@ -534,15 +538,15 @@ function paintStandbyOffer(promo) {
   const qr = el('offer-qr');
   if (offer.hasAttribute('data-promo') !== active) {
     offer.toggleAttribute('data-promo', active);
-    offer.href = active ? 'https://case-forge.ru/bonuses?utm_source=duo_cup#promocodes' : 'https://case-forge.ru/bonuses?utm_source=duo_cup#daily';
+    offer.href = active ? 'https://case-forge.ru/bonuses?utm_source=duo_cup#promocodes' : 'https://case-forge.ru/bonuses?utm_source=duo_cup#giveaways';
     qr.src = active ? '/case-forge-code-qr.svg' : '/case-forge-qr.svg';
-    qr.alt = active ? 'QR-код для ввода промокода' : 'QR-код для перехода к награде дня';
-    setText(el('offer-title'), active ? 'Промокод эфира' : 'Награда дня');
-    setText(el('offer-action-label'), active ? 'Ввести код' : 'Забрать в игре');
+    qr.alt = active ? 'QR-код для ввода промокода' : 'QR-код для перехода к розыгрышам CaseForge';
+    setText(el('offer-title'), active ? 'Промокод эфира' : 'Розыгрыши скинов');
+    setText(el('offer-action-label'), active ? 'Ввести код' : 'Призы и условия');
   }
   el('offer-code').hidden = !active;
   setText(el('offer-code'), active ? code : '');
-  setText(el('offer-detail'), active ? reward : 'Войдите и выберите 2 игровых предмета из 4.');
+  setText(el('offer-detail'), active ? reward : 'Смотрите, какие скины разыгрывают и как участвовать.');
 }
 
 function renderStandby(state, match, final) {
@@ -587,6 +591,14 @@ function render(state) {
   }
   const matches = resolveMatches(event, state);
   const match = matches.find(match => match.id === state.active && match.teams.every(Boolean));
+  if (interview) {
+    paintStandbyOffer(state.caseForgePromo);
+    const guest = interviewGuest(state, matches);
+    setText(el('standby-message'), guest ? guest.team.players.join(' и ') : 'Интервью с победителем');
+    setText(el('standby-detail'), guest?.detail ?? '');
+    el('standby-detail').hidden = !guest;
+    return;
+  }
   if (standby) {
     const finished = scene === 'map-change' && state.game?.phase === 'gameover'
       ? matches.find(item => item.id === state.game.matchId && item.winner) : null;

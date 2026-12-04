@@ -357,7 +357,6 @@
 .match-partner-copy small span { color: var(--cf-orange); }
 .match-partner-copy b { font-size: calc(var(--u) * 15); }
 .match-partner-url { color: #d2e2ed; font-size: calc(var(--u) * 10); }
-.match-partner-age { align-self: start; color: #b5c5d0; font-size: calc(var(--u) * 7.5); }
 
 .side-ct, .cards-ct { --side-accent: var(--blue); --side-fill: #24485db3; --side-dark: #102b3ca6; }
 .side-t, .cards-t { --side-accent: var(--red); --side-fill: #70462eb3; --side-dark: #362721a6; }

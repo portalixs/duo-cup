@@ -164,6 +164,7 @@ function publicState(organizer = false) {
   const showGame = game?.phase === 'gameover' ? now - lastFinish.at < resultsStaleAfter : fresh;
   return {
     results: state.results,
+    lastInterviewMatchId: state.lastInterviewMatchId ?? null,
     active: state.active,
     game: showGame ? game : null,
     gsi: fresh,
@@ -217,6 +218,12 @@ async function syncSite(action) {
   if (!response.ok) throw error(response.status, data.error || 'Сайт недоступен');
   if (!data.state || !Number.isSafeInteger(data.revision)) throw new Error('Некорректный ответ сайта');
   if (data.revision > revision) {
+    // Keep the on-air result when syncing with a tournament server predating interviews.
+    if (!Object.hasOwn(data.state, 'lastInterviewMatchId')) {
+      const justFinished = !data.state.active && state.active && data.state.results?.[state.active] && !state.results?.[state.active];
+      const previous = state.lastInterviewMatchId;
+      data.state.lastInterviewMatchId = justFinished ? state.active : data.state.results?.[previous] ? previous : null;
+    }
     updateActiveMatch(data.state);
     if (JSON.stringify(state) !== JSON.stringify(data.state)) commit(data.state);
     revision = data.revision;
@@ -327,7 +334,7 @@ const publicFiles = new Map([
   ...['index.html', 'obs.html', 'control.html', 'event.json', 'style.css', 'control.css', 'obs.css', 'hud.css', 'hud-results.css', 'obs-transitions.css', 'art.svg',
     'arena.webp', 'archivo-black.woff2', 'archivo-black-license.txt',
     'cup-arena.webp', 'case-forge-qr.svg', 'case-forge-code-qr.svg',
-    'app.mjs', 'model.mjs', 'obs.mjs', 'hud-results.mjs', 'obs-transitions.mjs', 'hud-mvp.mjs', 'hud-mvp.css', 'control.mjs'].map(file => [`/${file}`, file]),
+    'app.mjs', 'model.mjs', 'interview.mjs', 'obs.mjs', 'hud-results.mjs', 'obs-transitions.mjs', 'hud-mvp.mjs', 'hud-mvp.css', 'control.mjs'].map(file => [`/${file}`, file]),
 ]);
 const mime = { html: 'text/html', css: 'text/css', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml',
   woff2: 'font/woff2', txt: 'text/plain; charset=utf-8',

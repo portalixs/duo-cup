@@ -31,7 +31,8 @@ function finishSeries(state, match, score) {
   const rounds = match.id.startsWith('G') && !match.score
     ? state.rounds.map(round => round.map(item => item.id === match.id ? { ...item, bestOf: match.bestOf } : item))
     : state.rounds;
-  return { ...state, rounds, results: { ...state.results, [match.id]: score }, active: state.active === match.id ? null : state.active };
+  return { ...state, rounds, ...(state.active === match.id && { lastInterviewMatchId: match.id }),
+    results: { ...state.results, [match.id]: score }, active: state.active === match.id ? null : state.active };
 }
 
 function replayMatch(state, match, body) {
@@ -51,7 +52,8 @@ function replayMatch(state, match, body) {
   const { mapResults, mapWinners, ...setup } = saved ?? {};
   broadcast[match.id] = { ...setup, sideMap: setup.maps?.[0] ?? null, mapResults: [], mapRevision: (setup.mapRevision ?? 0) + 1 };
   const active = state.active === match.id || removed.has(state.active) ? null : state.active;
-  return { ...state, rounds: isQualifier ? state.rounds.slice(0, roundIndex + 1) : state.rounds, results, broadcast, active };
+  return { ...state, ...(state.lastInterviewMatchId && !results[state.lastInterviewMatchId] && { lastInterviewMatchId: null }),
+    rounds: isQualifier ? state.rounds.slice(0, roundIndex + 1) : state.rounds, results, broadcast, active };
 }
 
 export function updateMatch(event, state, body, mapId = null) {
