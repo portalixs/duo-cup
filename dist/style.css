@@ -62,11 +62,11 @@ p, h1, h2, h3 { margin: 0; }
 
 .tournament {
   --bg: #142331;
-  --panel: #203247;
+  --panel: #294457a8;
   --accent: #6bbcff;
   --muted: #b3c6d5;
   --green: #b6e5ae;
-  background: var(--bg);
+  background: radial-gradient(ellipse at 86% 0, #254354, transparent 78vh), var(--bg);
 }
 .tournament .button.primary { color: #102333; }
 .tournament .button.primary:hover { background: #9ad3ff; }
@@ -149,15 +149,15 @@ p, h1, h2, h3 { margin: 0; }
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(150px, 20vw, 245px) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(12px, 3vw, 42px);
   margin-top: 14px;
-  padding: 12px clamp(18px, 3vw, 38px);
+  padding: clamp(22px, 3vw, 36px);
   overflow: hidden;
   border: 1px solid #365773;
   border-radius: 16px;
-  background: #172b3d;
+  background: #1e384b9c;
   transition: border-color .18s ease;
 }
 .forge-banner::before {
@@ -165,17 +165,14 @@ p, h1, h2, h3 { margin: 0; }
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(100deg, #192e40 10%, transparent 70%),
-    repeating-linear-gradient(123deg, transparent 0 34px, #9bd4ff0b 34px 35px),
-    linear-gradient(122deg, #192e40 37%, #25465d 70%, #183044 94%);
+  opacity: .82;
+  background: linear-gradient(90deg, #0a1e31e0, #132c4054 62%, #10273bd1), url('/cup-arena.webp') center 54% / cover;
 }
 .forge-banner:hover, .forge-banner:focus-visible { border-color: var(--accent); }
 .forge-copy { min-width: 0; }
 .forge-brand { display: flex; align-items: center; gap: 9px; color: #f2f2f5; font-size: clamp(1.55rem, 3vw, 2.15rem); font-weight: 760; line-height: 1.1; letter-spacing: -.05em; }
-.forge-brand img { flex: none; width: 1.05em; height: 1.05em; }
 .forge-brand span span { color: var(--accent); }
 .forge-copy p { margin-top: 7px; color: #c4d6e3; font-size: .93rem; line-height: 1.4; }
-.forge-case { display: block; justify-self: center; width: 100%; height: 118px; object-fit: contain; }
 .forge-action { display: flex; align-items: center; gap: 11px; }
 .forge-cta { display: inline-flex; align-items: center; gap: 22px; padding: 9px 15px; border-radius: 7px; color: #142331; background: #ffb363; font-size: .9rem; font-weight: 750; }
 .forge-banner:hover .forge-cta, .forge-banner:focus-visible .forge-cta { background: #ffca8e; }
@@ -233,8 +230,8 @@ p, h1, h2, h3 { margin: 0; }
 .match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 0 8px 8px; }
 .round[open] .match-grid { animation: arrive .25s ease-out both; }
 .match { min-width: 0; padding: 10px 12px; }
-.round .match { background: #293e51; box-shadow: none; border-radius: 8px; }
-.match.featured-match { background: #2a4b62; }
+.round .match { background: #3b586c85; box-shadow: none; border-radius: 8px; }
+.match.featured-match { background: #3a65829c; }
 .match-meta { display: flex; align-items: center; justify-content: space-between; gap: 7px; color: var(--muted); font-size: .74rem; }
 .round .match-meta { justify-content: flex-end; }
 .match-day { margin-right: auto; }
@@ -279,10 +276,9 @@ p, h1, h2, h3 { margin: 0; }
   .hero h1 { font-size: clamp(3.3rem, 11vw, 5.9rem); }
   .featured { grid-template-columns: auto minmax(0, 1fr); }
   .featured .button { grid-column: 2; justify-self: start; }
-  .forge-banner { grid-template-columns: minmax(0, 1fr) minmax(96px, 30%); gap: 12px; padding-block: 16px; }
+  .forge-banner { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding-block: 16px; }
   .forge-copy { grid-area: 1 / 1; }
-  .forge-action { grid-area: 2 / 1; }
-  .forge-case { grid-area: 1 / 2 / 3 / 3; }
+  .forge-action { grid-area: 1 / 2; }
 }
 
 @media (max-width: 520px) {
@@ -304,10 +300,10 @@ p, h1, h2, h3 { margin: 0; }
   .broadcast-icon { width: 28px; height: 28px; border-radius: 6px; }
   .broadcast-icon svg { width: 20px; height: 20px; }
   #featured-info { font-size: .8rem; }
-  .forge-banner { margin-top: 11px; padding: 14px; border-radius: 12px; }
+  .forge-banner { grid-template-columns: 1fr; margin-top: 11px; padding: 16px; border-radius: 12px; }
+  .forge-action { grid-area: auto; }
   .forge-copy p { font-size: .82rem; }
   .forge-cta { gap: 13px; padding: 6px 11px; font-size: .82rem; }
-  .forge-case { height: auto; }
   .tournament th, .tournament td { padding-inline: 8px; }
   .tournament table { font-size: .81rem; }
   .tournament thead th { font-size: .72rem; }

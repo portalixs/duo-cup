@@ -326,7 +326,7 @@ const publicFiles = new Map([
   ['/', 'index.html'], ['/obs', 'obs.html'], ['/control', 'control.html'],
   ...['index.html', 'obs.html', 'control.html', 'event.json', 'style.css', 'control.css', 'obs.css', 'hud.css', 'hud-results.css', 'obs-transitions.css', 'art.svg',
     'arena.webp', 'archivo-black.woff2', 'archivo-black-license.txt',
-    'case-forge-mark.svg', 'case-forge-mark.LICENSE.txt', 'case-forge-case.webp', 'case-forge-qr.svg', 'case-forge-code-qr.svg',
+    'cup-arena.webp', 'case-forge-qr.svg', 'case-forge-code-qr.svg',
     'app.mjs', 'model.mjs', 'obs.mjs', 'hud-results.mjs', 'obs-transitions.mjs', 'hud-mvp.mjs', 'hud-mvp.css', 'control.mjs'].map(file => [`/${file}`, file]),
 ]);
 const mime = { html: 'text/html', css: 'text/css', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml',

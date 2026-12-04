@@ -4,13 +4,13 @@ import argparse
 from pathlib import Path
 from subprocess import Popen
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 WIDTH, HEIGHT = 1920, 1080
 SIZE = WIDTH, HEIGHT
 FPS = 60
-SLOPE = WIDTH * 0.40
+SLOPE = WIDTH * 0.18
 
 
 def smooth(value):
@@ -23,19 +23,20 @@ def edge(draw, point, color):
 
 
 def artwork(font_path):
-    gradient = Image.linear_gradient('L').rotate(-90, expand=True).resize(SIZE)
-    slate = Image.new('RGB', SIZE, '#081022')
-    blue = Image.new('RGB', SIZE, '#2041a0')
-    red = Image.new('RGB', SIZE, '#591631')
-    shaded = Image.composite(blue, slate, gradient.point(lambda x: max(0, (x - 126) * 2)))
-    shaded = Image.composite(red, shaded, gradient.point(lambda x: max(0, (80 - x) * 3)))
-    face = ImageDraw.Draw(shaded)
-    for x, color in [(245, '#536aa6'), (365, '#344e85'), (1760, '#5b2848'), (1830, '#78305a')]:
-        face.line([(x, 0), (x - SLOPE, HEIGHT)], fill=color, width=2)
-    font = ImageFont.truetype(font_path, 132)
-    face.text((WIDTH // 2, HEIGHT // 2), 'DUO CUP', font=font, anchor='mm', fill='#f0f3ff')
-    face.polygon([(875, 627), (1055, 627), (1045, 644), (865, 644)], fill='#5082fa')
-    return shaded
+    panorama = Path(__file__).resolve().parents[1] / 'dist' / 'cup-arena.webp'
+    scene = ImageOps.fit(Image.open(panorama).convert('RGB'), SIZE, method=Image.Resampling.LANCZOS)
+    slate = Image.blend(scene, Image.new('RGB', SIZE, '#0b263b'), .64)
+    face = ImageDraw.Draw(slate)
+    large = ImageFont.truetype(font_path, 172)
+    small = ImageFont.truetype(font_path, 34)
+    center = WIDTH // 2
+    face.text((center, HEIGHT // 2), 'DUO CUP', font=large, anchor='mm', fill='#f3f9fc',
+              stroke_width=1, stroke_fill='#f3f9fc')
+    face.text((center, 675), '× CaseForge', font=small, anchor='mm', fill='#cae6f6')
+    for x, height in [(center - 28, 28), (center + 4, 42)]:
+        face.polygon([(x, 399), (x + 18, 399), (x + 18 + height // 2, 399 - height),
+                      (x + height // 2, 399 - height)], fill='#91d8ff')
+    return slate
 
 
 def frame(index, slate):
@@ -48,10 +49,10 @@ def frame(index, slate):
 
     coloring = slate.copy()
     draw = ImageDraw.Draw(coloring)
-    for width, color in [(156, '#3157ef'), (84, '#8db9ff'), (34, '#f4e5f6'), (11, '#f43768')]:
+    for width, color in [(54, '#284c61'), (19, '#86d1f6'), (4, '#e6f4fb')]:
         draw.polygon([(point - width, 0), (point, 0), (point - SLOPE, HEIGHT),
                       (point - SLOPE - width, HEIGHT)], fill=color)
-    for width, color in [(96, '#3157ef'), (52, '#97bfff'), (13, '#f43768')]:
+    for width, color in [(34, '#42697c'), (9, '#a3d9f4')]:
         draw.polygon([(tail, 0), (tail + width, 0), (tail + width - SLOPE, HEIGHT),
                       (tail - SLOPE, HEIGHT)], fill=color)
     coloring.putalpha(coverage)

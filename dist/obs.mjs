@@ -116,7 +116,7 @@ function avatar(player) {
   ].filter(Boolean))];
   const [file] = sources;
   const seed = [...playerKey(player)].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 0);
-  const hue = seed % 360;
+  const hue = player.side === 'CT' ? 197 + seed % 17 : 19 + seed % 17;
   const name = player.name.normalize('NFKC').trim();
   const words = name.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu) ?? [];
   const first = value => graphemes.segment(value)[Symbol.iterator]().next().value?.segment ?? '';
@@ -549,10 +549,10 @@ function renderStandby(state, match, final) {
   paintStandbyOffer(state.caseForgePromo);
   const winner = final?.winner;
   const title = scene === 'match-wait' ? 'Ожидание начала матча' : scene === 'map-change' ? 'Смена карты' : null;
-  const message = winner ? 'Турнир завершён' : match?.winner ? 'Серия завершена'
+  const message = winner ? 'Победители турнира' : match?.winner ? 'Серия завершена'
     : title ?? (state.started ? 'Перерыв в эфире' : 'Скоро начнём');
-  const detail = winner ? `Победители · ${winner.players.join(' и ')}`
-    : match?.winner ? `Победители серии · ${match.winner.players.join(' и ')}`
+  const detail = winner ? winner.players.join(' и ')
+    : match?.winner ? match.winner.players.join(' и ')
     : match ? `${stageName(match.id)} · BO${match.bestOf}` : state.started ? '' : event.dateLabel;
   const options = state.broadcast?.[match?.id];
   const score = match && (match.score ?? state.seriesScores?.[match.id] ?? recordedSeriesScore(match, options));
@@ -560,7 +560,9 @@ function renderStandby(state, match, final) {
   setText(el('standby-detail'), detail);
   el('standby-detail').hidden = !detail;
   el('standby-match').hidden = !match || Boolean(winner);
-  paintStandbyMap(winner ? null : standbyMap(state, match, options, score));
+  const map = winner ? null : standbyMap(state, match, options, score);
+  el('standby').dataset.layout = winner || match?.winner ? 'winner' : map ? 'map' : 'regular';
+  paintStandbyMap(map);
   if (match && !winner) {
     setText(el('standby-score'), score.join(' : '));
     for (const [i, side] of ['left', 'right'].entries()) {

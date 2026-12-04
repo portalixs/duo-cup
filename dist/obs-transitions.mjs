@@ -54,18 +54,27 @@ function sideNames(match, game) {
   });
 }
 
+// Each match phase has a legible silhouette at stream resolution.
+const signs = {
+  knife: 'M15 62 37 40m-9-1 13 13m-7-10 21-25 10-4-4 16-22 18',
+  opening: 'M11 23 29 16l21 7 19-7v41l-19 7-21-7-18 7zm18-7v41m21-34v41',
+  swap: 'M12 29h53L54 18m11 33H12l11 11',
+  pistol: 'M13 40h13m28 0h13M40 13v13m0 28v13M40 21a19 19 0 1 1-.1 0M40 38v4',
+  ot: 'M32 12h16m-8 1v6m18 6 5-5M40 21a22 22 0 1 1-.1 0M40 31v19m-9-10h18',
+  finish: 'M18 66V16m1 2q12-8 23 0t23-1v26q-12 9-23 1t-23 0',
+};
+
 function makeTransition() {
   const node = document.createElement('aside');
   node.className = 'obs-transition';
   node.setAttribute('aria-label', 'Событие матча');
   node.hidden = true;
   node.innerHTML = `<div class="obs-transition-wave" aria-hidden="true">
-    <div class="obs-transition-edge"></div>
     <div class="obs-transition-body"></div>
   </div>
-  <div class="obs-transition-exit" aria-hidden="true"></div>
   <div class="obs-transition-card">
-    <div class="obs-transition-brand">DUO CUP × CaseForge</div>
+    <div class="obs-transition-brand"><i class="cup-mark" aria-hidden="true"></i><b>DUO CUP</b><span>× CaseForge</span></div>
+    <div class="transition-pictogram" aria-hidden="true"><svg viewBox="0 0 80 80"><path/></svg></div>
     <div class="obs-transition-hero">
       <div class="obs-transition-overline"></div>
       <div class="obs-transition-title"></div>
@@ -135,6 +144,7 @@ export function createObsTransitions({ onFinish, mapName }) {
       });
     }
     node.dataset.kind = announcement.kind;
+    node.querySelector('.transition-pictogram path').setAttribute('d', signs[announcement.kind.split('-')[0]]);
     node.classList.remove('is-leaving');
     // Resolve the hidden style so back-to-back announcements restart the wipe.
     void node.offsetWidth;

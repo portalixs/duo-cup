@@ -25,7 +25,7 @@ await build({
     electronDist: resolve(desktop, 'node_modules/electron/dist'),
     npmRebuild: false,
     directories: { output: resolve(project, 'outputs/commentator') },
-    files: ['*.cjs', '*.js', '*.html', '*.css'],
+    files: ['*.cjs', '*.js', '*.html', '*.css', 'scene-previews.webp'],
     asar: false,
     extraResources: [
       {

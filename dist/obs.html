@@ -45,9 +45,8 @@
       </div>
     </div>
     <a class="match-partner" href="https://case-forge.ru/?utm_source=duo_cup&amp;utm_medium=stream&amp;utm_campaign=tournament" target="_blank" rel="noopener noreferrer" aria-label="DUO CUP × CaseForge — открыть сайт игры, 18+">
-      <img class="match-partner-mark" src="/case-forge-mark.svg" alt="">
       <span class="match-partner-copy">
-        <small>DUO CUP <span>×</span></small>
+        <small><i class="cup-mark" aria-hidden="true"></i> DUO CUP <span>×</span></small>
         <b class="cf-wordmark">Case<span>Forge</span></b>
         <span class="match-partner-url">case-forge.ru</span>
       </span>
@@ -65,20 +64,18 @@
   <main id="replay" class="replay" aria-label="Повтор" hidden>
     <div class="replay-cover" aria-hidden="true"></div>
     <div class="replay-caption">
-      <strong>ПОВТОР</strong><div id="replay-moment" class="replay-moment" hidden><b id="replay-title"></b><span id="replay-player"></span></div>
+      <strong><i class="replay-symbol" aria-hidden="true">↶</i>Повтор</strong><div id="replay-moment" class="replay-moment" hidden><b id="replay-title"></b><span id="replay-player"></span></div>
     </div>
   </main>
 
   <main id="standby" class="standby" hidden>
     <div class="standby-arena" aria-hidden="true"></div>
-    <div class="standby-frame" aria-hidden="true"></div>
     <header class="standby-header">
-      <div class="standby-station"><i aria-hidden="true"></i>54CS2</div>
+      <div class="station-lockup"><b class="cup-lockup"><i class="cup-mark" aria-hidden="true"></i>DUO CUP</b><span>54CS2</span></div>
       <p class="standby-meta">Counter-Strike 2 <b>2×2</b></p>
     </header>
     <div class="standby-stage">
       <div class="standby-body">
-        <p class="standby-brand">DUO <span>CUP</span></p>
         <h1 id="standby-message">Скоро начнём</h1>
         <p id="standby-detail" class="standby-detail" hidden></p>
         <div id="standby-map" class="standby-map" hidden>
@@ -89,22 +86,23 @@
           </div>
         </div>
       </div>
-      <a id="standby-offer" class="standby-offer" href="https://case-forge.ru/bonuses?utm_source=duo_cup#daily" target="_blank" rel="noopener noreferrer">
-        <div class="offer-brand">
-          <img src="/case-forge-mark.svg" alt="">
-          <b class="cf-wordmark">Case<span>Forge</span></b>
-          <span class="offer-age">18+</span>
-        </div>
-        <h2 id="offer-title">Награда дня</h2>
-        <strong id="offer-code" class="offer-code" hidden></strong>
-        <p id="offer-detail" class="offer-detail">Войдите и выберите 2 игровых предмета из&nbsp;4.</p>
-        <div class="offer-action">
-          <img id="offer-qr" src="/case-forge-qr.svg" alt="QR-код для перехода к награде дня">
-          <div><strong id="offer-action-label">Забрать в игре</strong><span>case-forge.ru <b aria-hidden="true">↗</b></span></div>
-        </div>
-      </a>
     </div>
     <footer class="standby-footer">
+      <a id="standby-offer" class="standby-offer" href="https://case-forge.ru/bonuses?utm_source=duo_cup#daily" target="_blank" rel="noopener noreferrer">
+        <div class="offer-copy">
+          <div class="offer-brand">
+            <b class="cf-wordmark">Case<span>Forge</span></b>
+            <span>case-forge.ru</span><span class="offer-age">18+</span>
+          </div>
+          <h2 id="offer-title">Награда дня</h2>
+          <strong id="offer-code" class="offer-code" hidden></strong>
+          <p id="offer-detail" class="offer-detail">Войдите и выберите 2 игровых предмета из&nbsp;4.</p>
+        </div>
+        <div class="offer-action">
+          <img id="offer-qr" src="/case-forge-qr.svg" alt="QR-код для перехода к награде дня">
+          <span id="offer-action-label">Забрать в игре</span>
+        </div>
+      </a>
       <div id="standby-match" class="standby-match" aria-label="Текущая серия" hidden>
         <div class="standby-team standby-team-left"><strong id="standby-left"></strong><span id="standby-left-players"></span></div>
         <div id="standby-score" class="standby-score" aria-label="Счёт по картам"></div>

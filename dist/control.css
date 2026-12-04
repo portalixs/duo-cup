@@ -1,8 +1,8 @@
 .control-page {
-  --desk-bg: #142331;
-  --desk-panel: #203247;
-  --desk-raised: #2a4054;
-  --desk-field: #132535;
+  --desk-bg: #102334;
+  --desk-panel: #2943569c;
+  --desk-raised: #3c586ba8;
+  --desk-field: #10232eb8;
   --desk-ink: #f2f2f5;
   --desk-muted: #bdcfdd;
   --desk-line: #ffffff13;
@@ -11,7 +11,7 @@
   margin: 0;
   min-height: 100vh;
   color: var(--desk-ink);
-  background: var(--desk-bg);
+  background: radial-gradient(ellipse at 95% 0%, #27475b 0, transparent 60vh), var(--desk-bg);
   font: 400 15px/1.5 'Segoe UI', Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   color-scheme: dark;
@@ -35,13 +35,13 @@
 .admin-nav, .admin-session { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .admin-nav { color: var(--desk-muted); font-size: 14px; }
 .admin-session { margin-inline-start: auto; justify-content: end; }
-.admin-main { padding-block: 40px 64px; }
+.admin-main { padding-block: clamp(32px, 5vw, 64px) 72px; }
 .admin-main h1 { font-size: clamp(29px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -.045em; font-weight: 650; text-wrap: balance; }
 .admin-main h2 { font-size: clamp(19px, 2.4vw, 27px); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; }
 .admin-main h3 { font-size: 16px; line-height: 1.25; font-weight: 650; }
 .admin-muted { color: var(--desk-muted); }
 .admin-kicker { color: var(--desk-muted); font-size: 13px; font-weight: 550; }
-.admin-surface { min-width: 0; padding: 24px; border-radius: 16px; background: var(--desk-panel); }
+.admin-surface { min-width: 0; padding: clamp(20px, 2.4vw, 32px); border: 1px solid var(--desk-line); border-radius: 16px; background: var(--desk-panel); }
 .admin-login-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 420px);
@@ -58,8 +58,8 @@
 .admin-login-copy > .admin-muted { max-width: 38ch; }
 .admin-login {
   padding: 32px;
-  background: linear-gradient(145deg, #2a4054, #203247);
-  box-shadow: 0 20px 56px #08090d52;
+  background: linear-gradient(145deg, #34556bb0, #21394d99);
+  border-top: 2px solid var(--desk-accent);
   backdrop-filter: blur(14px);
 }
 .admin-login h2 { margin-bottom: 20px; }
@@ -73,9 +73,9 @@
   gap: 24px;
   margin-bottom: 20px;
   padding: 24px 28px;
-  background: linear-gradient(125deg, #2a4054, #203247);
+  background: linear-gradient(95deg, #132d40fa 12%, #19394deb 46%, #193348bc), url('/cup-arena.webp') center 55% / cover;
   backdrop-filter: blur(14px);
-  box-shadow: 0 16px 38px #08090d36;
+  min-height: 116px;
 }
 .admin-overview h2 { margin-block: 4px 8px; }
 .admin-overview-actions, .admin-inline-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
