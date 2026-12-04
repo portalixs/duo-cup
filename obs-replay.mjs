@@ -214,8 +214,9 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
           const paused = await request('GetMediaInputStatus', media, 600);
           if (paused.mediaCursor > window.lastStart + 65) return null;
           if (paused.mediaState === 'OBS_MEDIA_STATE_PAUSED' && paused.mediaCursor >= window.first - 35) {
-            return { duration: (window.last - paused.mediaCursor) * 100 / slowPercent,
-              minimumDuration: (window.frag + minimumTailMs - paused.mediaCursor) * 100 / slowPercent };
+            const cursor = run.trimmed ? 0 : paused.mediaCursor;
+            return { duration: (window.last - cursor) * 100 / slowPercent,
+              minimumDuration: (window.frag + minimumTailMs - cursor) * 100 / slowPercent };
           }
           await wait(statusPollMs);
         }
@@ -305,7 +306,7 @@ export function createObsReplay(config, connect = createObsConnection, trimClip 
         await run.switchRequest;
         await wait(Math.max(0, switchedAt + revealDelay - Date.now()));
         if (run.cancelled || !canAir(round)) return;
-        await playback('PLAY');
+        await playback(run.trimmed ? 'RESTART' : 'PLAY');
         if (run.cancelled) return;
         run.started = true;
         recordAttempt(round.round, 'playing');

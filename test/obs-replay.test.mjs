@@ -57,9 +57,11 @@ function fakeObs({ mediaDuration = duration, seekToKeyframe = 7520, preparedDura
           cursor = seekToKeyframe;
           return {};
         case 'TriggerMediaInputAction':
+          if (fields.mediaAction === 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART') cursor = 0;
           mediaState = {
             OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE: 'OBS_MEDIA_STATE_PAUSED',
             OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY: 'OBS_MEDIA_STATE_PLAYING',
+            OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART: 'OBS_MEDIA_STATE_PLAYING',
             OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP: 'OBS_MEDIA_STATE_STOPPED',
           }[fields.mediaAction];
           assert.ok(mediaState, `Unexpected media action ${fields.mediaAction}`);
